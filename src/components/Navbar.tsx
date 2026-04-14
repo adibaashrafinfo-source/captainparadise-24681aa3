@@ -4,6 +4,7 @@ import { Menu, X, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { cn } from "@/lib/utils";
+import captainLogo from "@/assets/captain-logo.png";
 
 const navLinks = [
   { label: "Home", path: "/" },
@@ -21,9 +22,12 @@ const Navbar = () => {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-primary/95 backdrop-blur-md border-b border-primary/20">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="text-2xl font-bold text-secondary font-serif">Captain</span>
-          <span className="text-xl text-primary-foreground font-serif">Paradise</span>
+        <Link to="/" className="flex items-center gap-2.5">
+          <img src={captainLogo} alt="Captain Paradise" className="h-10 w-10 rounded-full object-cover border border-secondary/30" />
+          <div className="flex flex-col">
+            <span className="text-lg font-bold text-secondary font-serif leading-tight">Captain Paradise</span>
+            <span className="text-[10px] text-primary-foreground/50 leading-tight">Captain Real Estate Ltd.</span>
+          </div>
         </Link>
 
         <div className="hidden md:flex items-center gap-6">
