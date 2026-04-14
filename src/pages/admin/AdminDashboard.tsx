@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Building2, Trees, ShoppingBag, ClipboardList, Plus, Edit, Trash2, Eye, Package, Save, Globe, Phone, Mail, MapPin } from "lucide-react";
+import { Building2, Trees, ShoppingBag, ClipboardList, Plus, Edit, Trash2, Package, Save, Globe } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -47,8 +47,8 @@ const AdminDashboard = () => {
 
   // Forms
   const emptyUnitForm = { name: "", size: "", price: "", beds: "3", living: "1", dining: "1", kitchen: "1", toilets: "3", balconies: "3", description: "", floorPlan: "" };
-  const emptyPkgForm = { name: "", type: "day" as const, price: "", duration: "", maxGuests: "10", description: "", includes: "", image: "" };
-  const emptyProdForm = { name: "", category: "cow" as const, price: "", weight: "", age: "", breed: "", health: "", description: "", image: "" };
+  const emptyPkgForm = { name: "", type: "day", price: "", duration: "", maxGuests: "10", description: "", includes: "", image: "" };
+  const emptyProdForm = { name: "", category: "cow", price: "", weight: "", age: "", breed: "", health: "", description: "", image: "" };
 
   const [unitForm, setUnitForm] = useState(emptyUnitForm);
   const [pkgForm, setPkgForm] = useState(emptyPkgForm);
