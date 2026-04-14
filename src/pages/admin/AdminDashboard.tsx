@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import ImageUpload from "@/components/admin/ImageUpload";
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
@@ -391,7 +392,7 @@ const AdminDashboard = () => {
                     <Input placeholder="Balconies" type="number" value={unitForm.balconies} onChange={(e) => setUnitForm({ ...unitForm, balconies: e.target.value })} />
                   </div>
                   <Textarea placeholder="Description" value={unitForm.description} onChange={(e) => setUnitForm({ ...unitForm, description: e.target.value })} />
-                  <Input placeholder="Floor Plan Image URL" value={unitForm.floorPlan} onChange={(e) => setUnitForm({ ...unitForm, floorPlan: e.target.value })} />
+                  <ImageUpload value={unitForm.floorPlan} onChange={(url) => setUnitForm({ ...unitForm, floorPlan: url })} folder="property" />
                   <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={saveUnit}>
                     <Save className="h-4 w-4 mr-2" /> {editingUnit ? "Update Unit" : "Save Unit"}
                   </Button>
@@ -449,7 +450,7 @@ const AdminDashboard = () => {
                   <Input placeholder="Max Guests" type="number" value={pkgForm.maxGuests} onChange={(e) => setPkgForm({ ...pkgForm, maxGuests: e.target.value })} />
                   <Textarea placeholder="Description" value={pkgForm.description} onChange={(e) => setPkgForm({ ...pkgForm, description: e.target.value })} />
                   <Input placeholder="Includes (comma-separated)" value={pkgForm.includes} onChange={(e) => setPkgForm({ ...pkgForm, includes: e.target.value })} />
-                  <Input placeholder="Image URL" value={pkgForm.image} onChange={(e) => setPkgForm({ ...pkgForm, image: e.target.value })} />
+                  <ImageUpload value={pkgForm.image} onChange={(url) => setPkgForm({ ...pkgForm, image: url })} folder="resort" />
                   <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={savePkg}>
                     <Save className="h-4 w-4 mr-2" /> {editingPkg ? "Update Package" : "Save Package"}
                   </Button>
@@ -507,7 +508,7 @@ const AdminDashboard = () => {
                   <Input placeholder="Age" value={prodForm.age} onChange={(e) => setProdForm({ ...prodForm, age: e.target.value })} />
                   <Input placeholder="Health Status" value={prodForm.health} onChange={(e) => setProdForm({ ...prodForm, health: e.target.value })} />
                   <Textarea placeholder="Description" value={prodForm.description} onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })} />
-                  <Input placeholder="Image URL" value={prodForm.image} onChange={(e) => setProdForm({ ...prodForm, image: e.target.value })} />
+                  <ImageUpload value={prodForm.image} onChange={(url) => setProdForm({ ...prodForm, image: url })} folder="agro" />
                   <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={saveProd}>
                     <Save className="h-4 w-4 mr-2" /> {editingProd ? "Update Product" : "Save Product"}
                   </Button>
