@@ -3,16 +3,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { rooms, resortPackages, agroProducts, testimonials } from "@/data/mockData";
 import { Star, Hotel, Trees, ShoppingBag, Shield, Heart, Award } from "lucide-react";
+import heroHotel from "@/assets/hero-hotel.jpg";
+import heroResort from "@/assets/hero-resort.jpg";
+import heroAgro from "@/assets/hero-agro.jpg";
 
 const Index = () => {
   return (
     <div className="min-h-screen">
       {/* Hero */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1920')" }}
-        />
+        <img src={heroHotel} alt="Captain Paradise" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
         <div className="absolute inset-0 bg-primary/70" />
         <div className="relative z-10 text-center px-4 max-w-4xl">
           <h1 className="text-4xl md:text-6xl font-bold text-primary-foreground mb-4 font-serif">
@@ -45,8 +45,10 @@ const Index = () => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {rooms.slice(0, 3).map((room) => (
-              <Card key={room.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <img src={room.image} alt={room.name} className="w-full h-48 object-cover" />
+              <Card key={room.id} className="overflow-hidden hover:shadow-lg transition-shadow group">
+                <div className="overflow-hidden">
+                  <img src={room.image} alt={room.name} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+                </div>
                 <CardContent className="p-5">
                   <h3 className="font-semibold text-lg mb-1">{room.name}</h3>
                   <p className="text-muted-foreground text-sm mb-3">{room.amenities.slice(0, 4).join(" • ")}</p>
@@ -65,17 +67,19 @@ const Index = () => {
       </section>
 
       {/* Resort Preview */}
-      <section className="py-20 px-4 bg-muted/50">
-        <div className="container mx-auto">
+      <section className="relative py-20 px-4">
+        <img src={heroResort} alt="Resort" className="absolute inset-0 w-full h-full object-cover" loading="lazy" width={1920} height={1080} />
+        <div className="absolute inset-0 bg-primary/80" />
+        <div className="relative z-10 container mx-auto">
           <div className="text-center mb-12">
             <Trees className="h-10 w-10 text-secondary mx-auto mb-3" />
-            <h2 className="text-3xl md:text-4xl font-bold font-serif mb-3">Resort & Nature Escape</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">Reconnect with nature through our curated resort packages.</p>
+            <h2 className="text-3xl md:text-4xl font-bold font-serif mb-3 text-primary-foreground">Resort & Nature Escape</h2>
+            <p className="text-primary-foreground/70 max-w-2xl mx-auto">Reconnect with nature through our curated resort packages.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {resortPackages.map((pkg) => (
               <Card key={pkg.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <img src={pkg.image} alt={pkg.name} className="w-full h-48 object-cover" />
+                <img src={pkg.image} alt={pkg.name} className="w-full h-48 object-cover" loading="lazy" />
                 <CardContent className="p-5">
                   <h3 className="font-semibold text-lg mb-1">{pkg.name}</h3>
                   <p className="text-muted-foreground text-sm mb-3">{pkg.duration}</p>
@@ -100,8 +104,10 @@ const Index = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             {agroProducts.slice(0, 4).map((p) => (
-              <Card key={p.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <img src={p.image} alt={p.name} className="w-full h-44 object-cover" />
+              <Card key={p.id} className="overflow-hidden hover:shadow-lg transition-shadow group">
+                <div className="overflow-hidden">
+                  <img src={p.image} alt={p.name} className="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+                </div>
                 <CardContent className="p-4">
                   <span className="text-xs font-medium bg-secondary/20 text-secondary-foreground px-2 py-1 rounded-full uppercase">{p.category}</span>
                   <h3 className="font-semibold mt-2 mb-1">{p.name}</h3>
@@ -164,16 +170,21 @@ const Index = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-20 px-4 bg-secondary/10">
-        <div className="container mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold font-serif mb-4">Ready to Experience Paradise?</h2>
-          <p className="text-muted-foreground mb-8 max-w-xl mx-auto">Book your stay, plan your getaway, or shop premium livestock today.</p>
+      <section className="relative py-20 px-4">
+        <img src={heroAgro} alt="Agro Farm" className="absolute inset-0 w-full h-full object-cover" loading="lazy" width={1920} height={1080} />
+        <div className="absolute inset-0 bg-primary/80" />
+        <div className="relative z-10 container mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-bold font-serif mb-4 text-primary-foreground">Ready to Experience Paradise?</h2>
+          <p className="text-primary-foreground/70 mb-8 max-w-xl mx-auto">Book your stay, plan your getaway, or shop premium livestock today.</p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Button asChild size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
               <Link to="/hotel">Book Hotel</Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
               <Link to="/resort">Resort Packages</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-secondary text-secondary hover:bg-secondary/10">
+              <Link to="/agro">Shop Agro</Link>
             </Button>
           </div>
         </div>
