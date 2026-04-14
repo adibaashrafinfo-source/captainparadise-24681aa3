@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/contexts/CartContext";
 import { BookingProvider } from "@/contexts/BookingContext";
+import { AuthProvider } from "@/hooks/useAuth";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -19,6 +20,7 @@ import Cart from "./pages/agro/Cart";
 import Checkout from "./pages/agro/Checkout";
 import OrderConfirmation from "./pages/agro/OrderConfirmation";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminLogin from "./pages/admin/AdminLogin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,31 +28,34 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <CartProvider>
-        <BookingProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <ScrollToTop />
-            <Navbar />
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/property" element={<PropertyOverview />} />
-              <Route path="/property/:id" element={<PropertyUnitDetail />} />
-              <Route path="/resort" element={<ResortOverview />} />
-              <Route path="/resort/:id" element={<ResortPackageDetail />} />
-              <Route path="/agro" element={<AgroProducts />} />
-              <Route path="/agro/cart" element={<Cart />} />
-              <Route path="/agro/checkout" element={<Checkout />} />
-              <Route path="/agro/order-confirmation" element={<OrderConfirmation />} />
-              <Route path="/agro/:id" element={<AgroProductDetail />} />
-              <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-            <Footer />
-          </BrowserRouter>
-        </BookingProvider>
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <BookingProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <ScrollToTop />
+              <Navbar />
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/property" element={<PropertyOverview />} />
+                <Route path="/property/:id" element={<PropertyUnitDetail />} />
+                <Route path="/resort" element={<ResortOverview />} />
+                <Route path="/resort/:id" element={<ResortPackageDetail />} />
+                <Route path="/agro" element={<AgroProducts />} />
+                <Route path="/agro/cart" element={<Cart />} />
+                <Route path="/agro/checkout" element={<Checkout />} />
+                <Route path="/agro/order-confirmation" element={<OrderConfirmation />} />
+                <Route path="/agro/:id" element={<AgroProductDetail />} />
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+              <Footer />
+            </BrowserRouter>
+          </BookingProvider>
+        </CartProvider>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
