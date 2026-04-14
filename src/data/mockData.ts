@@ -318,6 +318,7 @@ export const agroProducts: AgroProduct[] = [
     breed: "Boer",
     health: "Vaccinated & Dewormed",
   },
+];
 
 // ===== BOOKING & ORDER TYPES =====
 export interface Booking {
