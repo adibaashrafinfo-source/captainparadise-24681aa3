@@ -3,6 +3,19 @@ import { projectInfo, propertyUnits } from "@/data/mockData";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Building2, MapPin, Car, Landmark, Phone, CheckCircle, Layers } from "lucide-react";
+import PropertyGallery from "@/components/PropertyGallery";
+
+const galleryImages = [
+  { src: projectInfo.images.building3d, alt: "3D Building View", category: "3D View" },
+  { src: projectInfo.images.rooftop, alt: "Rooftop Garden", category: "3D View" },
+  { src: projectInfo.images.floorPlanTypical, alt: "Typical Floor Plan", category: "Floor Plans" },
+  ...propertyUnits.map((u) => ({
+    src: u.floorPlan,
+    alt: `${u.name} Floor Plan`,
+    category: "Floor Plans",
+  })),
+  { src: projectInfo.images.locationMap, alt: "Location Map", category: "Location" },
+];
 
 const PropertyOverview = () => (
   <div className="min-h-screen pt-16">
@@ -52,10 +65,8 @@ const PropertyOverview = () => (
         </div>
       </section>
 
-      {/* Rooftop Image */}
-      <section className="mb-16">
-        <img src={projectInfo.images.rooftop} alt="Rooftop Garden" className="w-full h-64 md:h-80 object-cover rounded-xl shadow-lg" />
-      </section>
+      {/* Image Gallery with Lightbox */}
+      <PropertyGallery images={galleryImages} />
 
       {/* Available Units */}
       <section className="mb-16">
@@ -89,13 +100,6 @@ const PropertyOverview = () => (
         </div>
       </section>
 
-      {/* Typical Floor Plan */}
-      <section className="mb-16">
-        <h2 className="text-3xl font-bold font-serif text-center mb-6">Typical Floor Plan</h2>
-        <p className="text-center text-muted-foreground mb-6">4 apartments per floor — each 1,600 sft with dedicated parking</p>
-        <img src={projectInfo.images.floorPlanTypical} alt="Typical Floor Plan" className="max-w-3xl mx-auto w-full rounded-xl shadow-lg border" />
-      </section>
-
       {/* Location */}
       <section className="mb-16">
         <h2 className="text-3xl font-bold font-serif text-center mb-6">Prime Location</h2>
@@ -122,18 +126,16 @@ const PropertyOverview = () => (
       <section className="mb-16 bg-primary text-primary-foreground rounded-2xl p-8 md:p-12">
         <h2 className="text-3xl font-bold font-serif text-center mb-8">Pricing & Booking</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="text-center p-6 bg-primary-foreground/5 rounded-xl border border-primary-foreground/10">
-            <p className="text-3xl font-bold text-secondary">৳27 Lakh</p>
-            <p className="text-primary-foreground/70 text-sm mt-1">Total Land Share Value (per flat)</p>
-          </div>
-          <div className="text-center p-6 bg-primary-foreground/5 rounded-xl border border-primary-foreground/10">
-            <p className="text-3xl font-bold text-secondary">৳3 Lakh</p>
-            <p className="text-primary-foreground/70 text-sm mt-1">Down Payment at Booking</p>
-          </div>
-          <div className="text-center p-6 bg-primary-foreground/5 rounded-xl border border-primary-foreground/10">
-            <p className="text-3xl font-bold text-secondary">৳50,000</p>
-            <p className="text-primary-foreground/70 text-sm mt-1">Owner's Association Reserve Fund</p>
-          </div>
+          {[
+            { amount: "৳27 Lakh", label: "Total Land Share Value (per flat)" },
+            { amount: "৳3 Lakh", label: "Down Payment at Booking" },
+            { amount: "৳50,000", label: "Owner's Association Reserve Fund" },
+          ].map((p) => (
+            <div key={p.label} className="text-center p-6 bg-primary-foreground/5 rounded-xl border border-primary-foreground/10">
+              <p className="text-3xl font-bold text-secondary">{p.amount}</p>
+              <p className="text-primary-foreground/70 text-sm mt-1">{p.label}</p>
+            </div>
+          ))}
         </div>
         <div className="space-y-3 max-w-3xl mx-auto">
           {projectInfo.termsAndConditions.map((term, i) => (

@@ -3,37 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { propertyUnits, projectInfo, resortPackages, agroProducts, testimonials } from "@/data/mockData";
 import { Star, Building2, Trees, ShoppingBag, Shield, Heart, Award } from "lucide-react";
-import heroResort from "@/assets/hero-resort.jpg";
-import heroAgro from "@/assets/hero-agro.jpg";
+import HeroSlider from "@/components/HeroSlider";
 
 const Index = () => {
   return (
     <div className="min-h-screen">
-      {/* Hero */}
-      <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        <img src={projectInfo.images.building3d} alt="Captain Paradise" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
-        <div className="absolute inset-0 bg-primary/70" />
-        <div className="relative z-10 text-center px-4 max-w-4xl">
-          <p className="text-secondary uppercase tracking-widest text-sm mb-3 font-medium">{projectInfo.company}</p>
-          <h1 className="text-4xl md:text-6xl font-bold text-primary-foreground mb-4 font-serif">
-            Premium Living, Nature Escape & <span className="text-secondary">Agro Experience</span>
-          </h1>
-          <p className="text-lg md:text-xl text-primary-foreground/80 mb-8">
-            Luxury apartments, breathtaking resort getaways, and farm-fresh livestock — all in one destination.
-          </p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <Button asChild size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-semibold">
-              <Link to="/property">Explore Property</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
-              <Link to="/resort">Visit Resort</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="border-secondary text-secondary hover:bg-secondary/10">
-              <Link to="/agro">Shop Agro</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+      {/* Hero Slider */}
+      <HeroSlider />
 
       {/* Property Preview */}
       <section className="py-20 px-4">
@@ -68,7 +44,7 @@ const Index = () => {
 
       {/* Resort Preview */}
       <section className="relative py-20 px-4">
-        <img src={heroResort} alt="Resort" className="absolute inset-0 w-full h-full object-cover" loading="lazy" width={1920} height={1080} />
+        <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1920&q=80" alt="Resort" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <div className="absolute inset-0 bg-primary/80" />
         <div className="relative z-10 container mx-auto">
           <div className="text-center mb-12">
@@ -102,19 +78,19 @@ const Index = () => {
             <h2 className="text-3xl md:text-4xl font-bold font-serif mb-3">Agro Farm Products</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">Premium, healthy cows and goats raised with care on our farm.</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {agroProducts.slice(0, 4).map((p) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {agroProducts.slice(0, 3).map((p) => (
               <Card key={p.id} className="overflow-hidden hover:shadow-lg transition-shadow group">
                 <div className="overflow-hidden">
-                  <img src={p.image} alt={p.name} className="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+                  <img src={p.image} alt={p.name} className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
                 </div>
-                <CardContent className="p-4">
+                <CardContent className="p-5">
                   <span className="text-xs font-medium bg-secondary/20 text-secondary-foreground px-2 py-1 rounded-full uppercase">{p.category}</span>
-                  <h3 className="font-semibold mt-2 mb-1">{p.name}</h3>
-                  <p className="text-sm text-muted-foreground">{p.weight} • {p.age}</p>
-                  <div className="flex items-center justify-between mt-3">
-                    <span className="text-secondary font-bold">৳{p.price.toLocaleString()}</span>
-                    <Button asChild size="sm" variant="outline"><Link to={`/agro/${p.id}`}>View</Link></Button>
+                  <h3 className="font-semibold text-lg mt-2 mb-1">{p.name}</h3>
+                  <p className="text-sm text-muted-foreground mb-2">{p.breed} • {p.weight} • {p.age}</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-secondary font-bold text-lg">৳{p.price.toLocaleString()}</span>
+                    <Button asChild size="sm"><Link to={`/agro/${p.id}`}>View</Link></Button>
                   </div>
                 </CardContent>
               </Card>
@@ -171,7 +147,7 @@ const Index = () => {
 
       {/* CTA */}
       <section className="relative py-20 px-4">
-        <img src={heroAgro} alt="Agro Farm" className="absolute inset-0 w-full h-full object-cover" loading="lazy" width={1920} height={1080} />
+        <img src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=1920&q=80" alt="Agro Farm" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <div className="absolute inset-0 bg-primary/80" />
         <div className="relative z-10 container mx-auto text-center">
           <h2 className="text-3xl md:text-4xl font-bold font-serif mb-4 text-primary-foreground">Ready to Experience Paradise?</h2>
