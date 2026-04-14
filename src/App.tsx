@@ -19,6 +19,7 @@ import AgroProductDetail from "./pages/agro/AgroProductDetail";
 import Cart from "./pages/agro/Cart";
 import Checkout from "./pages/agro/Checkout";
 import OrderConfirmation from "./pages/agro/OrderConfirmation";
+import TrackOrder from "./pages/agro/TrackOrder";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminLogin from "./pages/admin/AdminLogin";
 import NotFound from "./pages/NotFound";
@@ -46,6 +47,7 @@ const App = () => (
                 <Route path="/agro/cart" element={<Cart />} />
                 <Route path="/agro/checkout" element={<Checkout />} />
                 <Route path="/agro/order-confirmation/:orderId" element={<OrderConfirmation />} />
+                <Route path="/agro/track" element={<TrackOrder />} />
                 <Route path="/agro/:id" element={<AgroProductDetail />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin" element={<AdminDashboard />} />

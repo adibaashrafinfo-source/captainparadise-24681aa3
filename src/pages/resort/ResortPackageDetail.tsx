@@ -8,14 +8,13 @@ import { CalendarIcon, ArrowLeft, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { format } from "date-fns";
-import { useBookings } from "@/contexts/BookingContext";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { useResortPackages } from "@/hooks/usePublicData";
 
 const ResortPackageDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addBooking } = useBookings();
   const { packages, loading } = useResortPackages();
   const pkg = packages.find((p) => p.id === id);
 
@@ -24,21 +23,39 @@ const ResortPackageDetail = () => {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   if (loading) return <div className="min-h-screen flex items-center justify-center pt-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!pkg) return <div className="pt-24 text-center">Package not found. <Link to="/resort" className="text-secondary underline">Back</Link></div>;
 
   const total = pkg.price * guests;
 
-  const handleBook = () => {
+  const handleBook = async () => {
     if (!date || !name || !phone) { toast.error("Please fill all required fields"); return; }
-    addBooking({
-      id: `BK-${Date.now()}`, type: "resort", itemId: pkg.id, itemName: pkg.name,
-      guestName: name, phone, email, checkIn: format(date, "yyyy-MM-dd"), checkOut: format(date, "yyyy-MM-dd"),
-      guests, totalPrice: total, status: "confirmed", createdAt: new Date().toISOString(),
-    });
-    toast.success("Resort booking confirmed!");
-    navigate("/resort");
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from("bookings").insert({
+        type: "resort",
+        item_id: pkg.id,
+        item_name: pkg.name,
+        guest_name: name,
+        phone,
+        email: email || null,
+        check_in: format(date, "yyyy-MM-dd"),
+        check_out: format(date, "yyyy-MM-dd"),
+        guests,
+        total_price: total,
+        status: "confirmed",
+      });
+      if (error) throw error;
+      toast.success("Resort booking confirmed!");
+      navigate("/resort");
+    } catch (err) {
+      console.error(err);
+      toast.error("বুকিং দিতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -87,7 +104,9 @@ const ResortPackageDetail = () => {
                 <div className="flex justify-between"><span>{guests} guest(s) × ৳{pkg.price.toLocaleString()}</span></div>
                 <div className="flex justify-between font-bold mt-1 border-t pt-1"><span>Total</span><span className="text-secondary">৳{total.toLocaleString()}</span></div>
               </div>
-              <Button onClick={handleBook} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">Confirm Booking</Button>
+              <Button onClick={handleBook} disabled={submitting} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
+                {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Booking...</> : "Confirm Booking"}
+              </Button>
             </CardContent>
           </Card>
         </div>

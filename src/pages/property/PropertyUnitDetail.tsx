@@ -6,46 +6,52 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Phone, CheckCircle, BedDouble, Bath, Home, ParkingSquare, Loader2 } from "lucide-react";
-import { useBookings } from "@/contexts/BookingContext";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { usePropertyUnits } from "@/hooks/usePublicData";
 
 const PropertyUnitDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addBooking } = useBookings();
   const { units, loading } = usePropertyUnits();
   const unit = units.find((u) => u.id === id);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   if (loading) return <div className="min-h-screen flex items-center justify-center pt-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!unit) return <div className="pt-24 text-center">Unit not found. <Link to="/property" className="text-secondary underline">Back to project</Link></div>;
 
-  const handleInquiry = () => {
+  const handleInquiry = async () => {
     if (!name || !phone) {
       toast.error("নাম ও ফোন নম্বর আবশ্যক");
       return;
     }
-    addBooking({
-      id: `INQ-${Date.now()}`,
-      type: "property",
-      itemId: unit.id,
-      itemName: unit.name,
-      guestName: name,
-      phone,
-      email,
-      checkIn: new Date().toISOString().split("T")[0],
-      checkOut: "",
-      guests: 1,
-      totalPrice: unit.price,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    });
-    toast.success("আপনার আগ্রহ জমা হয়েছে! আমরা শীঘ্রই যোগাযোগ করবো।");
-    setName(""); setPhone(""); setEmail(""); setMessage("");
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from("bookings").insert({
+        type: "property",
+        item_id: unit.id,
+        item_name: unit.name,
+        guest_name: name,
+        phone,
+        email: email || null,
+        check_in: new Date().toISOString().split("T")[0],
+        guests: 1,
+        total_price: unit.price,
+        status: "pending",
+      });
+      if (error) throw error;
+      toast.success("আপনার আগ্রহ জমা হয়েছে! আমরা শীঘ্রই যোগাযোগ করবো।");
+      setName(""); setPhone(""); setEmail(""); setMessage("");
+    } catch (err) {
+      console.error(err);
+      toast.error("জমা দিতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -136,7 +142,9 @@ const PropertyUnitDetail = () => {
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">Booking Amount: ৳3,00,000</p>
                 </div>
-                <Button onClick={handleInquiry} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">Submit Inquiry</Button>
+                <Button onClick={handleInquiry} disabled={submitting} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
+                  {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Submitting...</> : "Submit Inquiry"}
+                </Button>
                 <div className="text-center text-sm text-muted-foreground pt-2">
                   অথবা সরাসরি কল করুন:
                   <div className="flex flex-col gap-1 mt-2">
