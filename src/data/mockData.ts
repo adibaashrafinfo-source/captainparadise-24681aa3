@@ -236,10 +236,10 @@ export const agroProducts: AgroProduct[] = [
     name: "Premium Sahiwal Cow",
     category: "cow",
     price: 85000,
-    image: "https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=800",
+    image: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=800",
-      "https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=800",
+      "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800&q=80",
+      "https://images.unsplash.com/photo-1596733430284-f7437764b1a9?w=800&q=80",
     ],
     description: "Healthy Sahiwal breed cow, well-fed with organic feed. Perfect for dairy or Qurbani.",
     weight: "280 kg",
