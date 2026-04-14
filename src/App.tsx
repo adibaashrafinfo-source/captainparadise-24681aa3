@@ -45,7 +45,7 @@ const App = () => (
                 <Route path="/agro" element={<AgroProducts />} />
                 <Route path="/agro/cart" element={<Cart />} />
                 <Route path="/agro/checkout" element={<Checkout />} />
-                <Route path="/agro/order-confirmation" element={<OrderConfirmation />} />
+                <Route path="/agro/order-confirmation/:orderId" element={<OrderConfirmation />} />
                 <Route path="/agro/:id" element={<AgroProductDetail />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin" element={<AdminDashboard />} />
