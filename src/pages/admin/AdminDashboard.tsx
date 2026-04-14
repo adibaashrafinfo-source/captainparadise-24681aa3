@@ -466,8 +466,8 @@ const AdminDashboard = () => {
                           <p className="text-sm text-muted-foreground">👤 {o.customer_name} • 📞 {o.phone}</p>
                           {o.address && <p className="text-sm text-muted-foreground">📍 {o.address}</p>}
                           <div className="mt-2 space-y-1">
-                            {o.items.map((i) => (
-                              <p key={i.product.id} className="text-sm">• {i.product.name} × {i.quantity} = ৳{(i.product.price * i.quantity).toLocaleString()}</p>
+                            {(o.order_items || []).map((i: any) => (
+                              <p key={i.id} className="text-sm">• {i.product_name} × {i.quantity} = ৳{(i.price * i.quantity).toLocaleString()}</p>
                             ))}
                           </div>
                           <p className="text-sm font-bold text-secondary mt-2">মোট: ৳{o.total_price.toLocaleString()}</p>
