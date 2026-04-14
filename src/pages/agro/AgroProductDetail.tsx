@@ -1,20 +1,41 @@
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { agroProducts } from "@/data/mockData";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
-import { ArrowLeft, ShoppingCart } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useAgroProducts } from "@/hooks/usePublicData";
 
 const AgroProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const product = agroProducts.find((p) => p.id === id);
+  const { products, loading } = useAgroProducts();
+  const product = products.find((p) => p.id === id);
   const [selectedImg, setSelectedImg] = useState(0);
 
+  if (loading) return <div className="min-h-screen flex items-center justify-center pt-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!product) return <div className="pt-24 text-center">Product not found. <Link to="/agro" className="text-secondary underline">Back</Link></div>;
+
+  const images = product.images && product.images.length > 0 ? product.images : (product.image ? [product.image] : []);
+
+  const handleAddToCart = () => {
+    addToCart({
+      id: product.id,
+      name: product.name,
+      category: product.category as "cow" | "goat",
+      price: product.price,
+      image: product.image || "",
+      images: product.images || [],
+      description: product.description || "",
+      weight: product.weight || "",
+      age: product.age || "",
+      breed: product.breed || "",
+      health: product.health || "",
+    });
+    toast.success("Added to cart!");
+  };
 
   return (
     <div className="min-h-screen pt-20 pb-16">
@@ -23,12 +44,16 @@ const AgroProductDetail = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
           <div>
-            <img src={product.images[selectedImg]} alt={product.name} className="w-full h-80 md:h-96 object-cover rounded-lg mb-4" />
-            <div className="flex gap-2">
-              {product.images.map((img, i) => (
-                <img key={i} src={img} onClick={() => setSelectedImg(i)} className={cn("h-20 w-28 object-cover rounded-md cursor-pointer border-2", i === selectedImg ? "border-secondary" : "border-transparent")} alt="" />
-              ))}
-            </div>
+            {images.length > 0 && (
+              <>
+                <img src={images[selectedImg]} alt={product.name} className="w-full h-80 md:h-96 object-cover rounded-lg mb-4" />
+                <div className="flex gap-2">
+                  {images.map((img, i) => (
+                    <img key={i} src={img} onClick={() => setSelectedImg(i)} className={cn("h-20 w-28 object-cover rounded-md cursor-pointer border-2", i === selectedImg ? "border-secondary" : "border-transparent")} alt="" />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           <div>
@@ -44,7 +69,7 @@ const AgroProductDetail = () => {
               <div className="bg-muted p-3 rounded-md"><span className="text-sm text-muted-foreground">Health</span><p className="font-semibold">{product.health}</p></div>
             </div>
 
-            <Button onClick={() => { addToCart(product); toast.success("Added to cart!"); }} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
+            <Button onClick={handleAddToCart} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
               <ShoppingCart className="h-5 w-5 mr-2" /> Add to Cart
             </Button>
           </div>

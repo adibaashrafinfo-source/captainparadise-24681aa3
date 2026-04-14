@@ -1,13 +1,19 @@
 import { Link } from "react-router-dom";
-import { resortPackages, resortActivities, resortGallery, projectInfo } from "@/data/mockData";
+import { projectInfo } from "@/data/mockData";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, Phone, CheckCircle, MapPin, Users, Calendar, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Phone, CheckCircle, MapPin, Users, Calendar, Star, Loader2 } from "lucide-react";
+import { useResortPackages } from "@/hooks/usePublicData";
 
-const extendedGallery = [
-  ...resortGallery,
+const resortGallery = [
+  "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800",
+  "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800",
+  "https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800",
+  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800",
+  "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=800",
+  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800",
   "https://images.unsplash.com/photo-1596178065887-1198b6148b2b?w=800",
   "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800",
   "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=800",
@@ -36,10 +42,10 @@ const resortTestimonials = [
 
 const ResortOverview = () => {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const { packages: resortPackages, loading } = useResortPackages();
 
   return (
     <div className="min-h-screen pt-16">
-      {/* Hero */}
       <section className="relative h-[26rem] flex items-center justify-center">
         <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1920&q=80" alt="Resort" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-primary/65" />
@@ -53,7 +59,6 @@ const ResortOverview = () => {
         </div>
       </section>
 
-      {/* Quick Stats */}
       <section className="py-8 px-4 bg-muted/50">
         <div className="container mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -75,61 +80,61 @@ const ResortOverview = () => {
         </div>
       </section>
 
-      {/* About */}
       <section className="py-16 px-4">
         <div className="container mx-auto max-w-4xl text-center">
           <h2 className="text-3xl font-bold font-serif mb-4">Welcome to Captain Paradise Resort</h2>
           <p className="text-muted-foreground leading-relaxed">
             Nestled amidst lush greenery near Chattogram, Captain Paradise Resort offers a perfect blend of luxury and nature. 
             Whether you're looking for a peaceful family retreat, an adventurous day out, or a professional corporate event venue — 
-            we've got the perfect package for you. Experience world-class amenities, local hospitality, and the serene beauty of 
-            Bangladesh's finest resort destination.
+            we've got the perfect package for you.
           </p>
         </div>
       </section>
 
-      {/* Packages */}
       <section className="py-16 px-4 bg-muted/30">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold font-serif text-center mb-10">Our Packages</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {resortPackages.map((pkg) => (
-              <Card key={pkg.id} className="overflow-hidden hover:shadow-xl transition-all group">
-                <div className="overflow-hidden relative">
-                  <img src={pkg.image} alt={pkg.name} className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
-                  <span className="absolute top-3 left-3 text-xs font-bold bg-secondary text-secondary-foreground px-3 py-1 rounded-full uppercase">{pkg.type}</span>
-                </div>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold mt-1 mb-2">{pkg.name}</h3>
-                  <p className="text-muted-foreground text-sm mb-3">{pkg.description}</p>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
-                    <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {pkg.duration}</span>
-                    <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Up to {pkg.maxGuests}</span>
+          {loading ? (
+            <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {resortPackages.map((pkg) => (
+                <Card key={pkg.id} className="overflow-hidden hover:shadow-xl transition-all group">
+                  <div className="overflow-hidden relative">
+                    {pkg.image && <img src={pkg.image} alt={pkg.name} className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />}
+                    <span className="absolute top-3 left-3 text-xs font-bold bg-secondary text-secondary-foreground px-3 py-1 rounded-full uppercase">{pkg.type}</span>
                   </div>
-                  <div className="space-y-1 mb-4">
-                    {pkg.includes.map((item) => (
-                      <div key={item} className="flex items-center gap-1.5 text-sm">
-                        <CheckCircle className="h-3.5 w-3.5 text-secondary shrink-0" />
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-between pt-3 border-t">
-                    <span className="text-secondary font-bold text-xl">৳{pkg.price.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/person</span></span>
-                    <Button asChild><Link to={`/resort/${pkg.id}`}>Book Now</Link></Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mt-1 mb-2">{pkg.name}</h3>
+                    <p className="text-muted-foreground text-sm mb-3">{pkg.description}</p>
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
+                      <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {pkg.duration}</span>
+                      <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Up to {pkg.max_guests}</span>
+                    </div>
+                    <div className="space-y-1 mb-4">
+                      {(pkg.includes || []).map((item) => (
+                        <div key={item} className="flex items-center gap-1.5 text-sm">
+                          <CheckCircle className="h-3.5 w-3.5 text-secondary shrink-0" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex items-center justify-between pt-3 border-t">
+                      <span className="text-secondary font-bold text-xl">৳{pkg.price.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/person</span></span>
+                      <Button asChild><Link to={`/resort/${pkg.id}`}>Book Now</Link></Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Facilities & Activities */}
       <section className="py-16 px-4">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold font-serif text-center mb-4">Facilities & Activities</h2>
-          <p className="text-center text-muted-foreground mb-10 max-w-2xl mx-auto">Everything you need for the perfect getaway — from adventure to relaxation</p>
+          <p className="text-center text-muted-foreground mb-10 max-w-2xl mx-auto">Everything you need for the perfect getaway</p>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
             {resortFeatures.map((f) => (
               <div key={f.title} className="text-center p-5 bg-card rounded-xl shadow-sm hover:shadow-md transition-shadow border group">
@@ -142,12 +147,11 @@ const ResortOverview = () => {
         </div>
       </section>
 
-      {/* Gallery */}
       <section className="py-16 px-4 bg-muted/30">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold font-serif text-center mb-10">Gallery</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {extendedGallery.map((img, i) => (
+            {resortGallery.map((img, i) => (
               <div key={i} className="relative overflow-hidden rounded-lg cursor-pointer group aspect-[4/3]" onClick={() => setLightboxIndex(i)}>
                 <img src={img} alt={`Resort ${i + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" loading="lazy" />
                 <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/30 transition-all" />
@@ -157,7 +161,6 @@ const ResortOverview = () => {
         </div>
       </section>
 
-      {/* Testimonials */}
       <section className="py-16 px-4">
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold font-serif text-center mb-10">Guest Reviews</h2>
@@ -177,13 +180,10 @@ const ResortOverview = () => {
         </div>
       </section>
 
-      {/* Contact CTA */}
       <section className="py-16 px-4 bg-primary text-primary-foreground">
         <div className="container mx-auto text-center">
           <h2 className="text-3xl font-bold font-serif mb-4">Book Your Retreat Today</h2>
-          <p className="text-primary-foreground/70 mb-6 max-w-lg mx-auto">
-            For group bookings, corporate events, or special celebrations — contact us directly.
-          </p>
+          <p className="text-primary-foreground/70 mb-6 max-w-lg mx-auto">For group bookings, corporate events, or special celebrations — contact us directly.</p>
           <div className="flex flex-wrap gap-4 justify-center mb-6">
             {projectInfo.contactNumbers.map((num) => (
               <a key={num} href={`tel:${num.replace(/\s/g, "")}`} className="flex items-center gap-2 text-secondary font-semibold hover:underline text-lg">
@@ -192,19 +192,18 @@ const ResortOverview = () => {
             ))}
           </div>
           <Button asChild size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
-            <Link to="/resort/pkg-1">Book Now</Link>
+            <Link to={resortPackages.length > 0 ? `/resort/${resortPackages[0].id}` : "/resort"}>Book Now</Link>
           </Button>
         </div>
       </section>
 
-      {/* Lightbox */}
       <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
         <DialogContent className="max-w-4xl p-0 bg-primary/95 border-none">
           {lightboxIndex !== null && (
             <div className="relative">
-              <img src={extendedGallery[lightboxIndex]} alt="Gallery" className="w-full max-h-[85vh] object-contain" />
-              <button onClick={() => setLightboxIndex((lightboxIndex - 1 + extendedGallery.length) % extendedGallery.length)} className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-primary/60 flex items-center justify-center text-primary-foreground hover:bg-primary/80"><ChevronLeft className="h-5 w-5" /></button>
-              <button onClick={() => setLightboxIndex((lightboxIndex + 1) % extendedGallery.length)} className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-primary/60 flex items-center justify-center text-primary-foreground hover:bg-primary/80"><ChevronRight className="h-5 w-5" /></button>
+              <img src={resortGallery[lightboxIndex]} alt="Gallery" className="w-full max-h-[85vh] object-contain" />
+              <button onClick={() => setLightboxIndex((lightboxIndex - 1 + resortGallery.length) % resortGallery.length)} className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-primary/60 flex items-center justify-center text-primary-foreground hover:bg-primary/80"><ChevronLeft className="h-5 w-5" /></button>
+              <button onClick={() => setLightboxIndex((lightboxIndex + 1) % resortGallery.length)} className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-primary/60 flex items-center justify-center text-primary-foreground hover:bg-primary/80"><ChevronRight className="h-5 w-5" /></button>
             </div>
           )}
         </DialogContent>

@@ -1,24 +1,27 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { propertyUnits, projectInfo } from "@/data/mockData";
+import { projectInfo } from "@/data/mockData";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Phone, CheckCircle, BedDouble, Bath, Home, ParkingSquare } from "lucide-react";
+import { ArrowLeft, Phone, CheckCircle, BedDouble, Bath, Home, ParkingSquare, Loader2 } from "lucide-react";
 import { useBookings } from "@/contexts/BookingContext";
 import { toast } from "sonner";
+import { usePropertyUnits } from "@/hooks/usePublicData";
 
 const PropertyUnitDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addBooking } = useBookings();
-  const unit = propertyUnits.find((u) => u.id === id);
+  const { units, loading } = usePropertyUnits();
+  const unit = units.find((u) => u.id === id);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
+  if (loading) return <div className="min-h-screen flex items-center justify-center pt-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!unit) return <div className="pt-24 text-center">Unit not found. <Link to="/property" className="text-secondary underline">Back to project</Link></div>;
 
   const handleInquiry = () => {
@@ -52,9 +55,12 @@ const PropertyUnitDetail = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
-            {/* Floor Plan */}
             <div className="bg-muted rounded-lg p-4 mb-6">
-              <img src={unit.floorPlan} alt={`${unit.name} Floor Plan`} className="w-full max-h-[500px] object-contain mx-auto" />
+              {unit.floor_plan ? (
+                <img src={unit.floor_plan} alt={`${unit.name} Floor Plan`} className="w-full max-h-[500px] object-contain mx-auto" />
+              ) : (
+                <div className="w-full h-64 flex items-center justify-center text-muted-foreground">No Floor Plan Available</div>
+              )}
             </div>
 
             <h1 className="text-3xl font-bold font-serif mb-2">{unit.name} — {unit.size}</h1>
@@ -63,7 +69,6 @@ const PropertyUnitDetail = () => {
             </p>
             <p className="text-muted-foreground mb-6">{unit.description}</p>
 
-            {/* Specs */}
             <h3 className="font-semibold text-lg mb-3">Apartment Specifications</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
               {[
@@ -82,7 +87,6 @@ const PropertyUnitDetail = () => {
               ))}
             </div>
 
-            {/* Project Highlights */}
             <h3 className="font-semibold text-lg mb-3">Project Highlights</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-8">
               {[
@@ -100,7 +104,6 @@ const PropertyUnitDetail = () => {
               ))}
             </div>
 
-            {/* Terms Summary */}
             <h3 className="font-semibold text-lg mb-3">Payment Summary</h3>
             <div className="bg-muted p-4 rounded-lg text-sm space-y-2 mb-8">
               <div className="flex justify-between"><span>Total Land Share Value</span><span className="font-bold">৳27,00,000</span></div>
@@ -109,7 +112,6 @@ const PropertyUnitDetail = () => {
               <div className="flex justify-between"><span>Owner's Association Deposit</span><span className="font-bold">৳50,000</span></div>
             </div>
 
-            {/* Registration Package */}
             <h3 className="font-semibold text-lg mb-3">Registration Package Includes</h3>
             <div className="flex flex-wrap gap-2 mb-6">
               {projectInfo.registrationPackage.map((item) => (
@@ -118,30 +120,23 @@ const PropertyUnitDetail = () => {
             </div>
           </div>
 
-          {/* Inquiry Card */}
           <Card className="h-fit sticky top-24">
             <CardContent className="p-6">
               <h3 className="text-xl font-semibold mb-1">Book / Inquire</h3>
               <p className="text-muted-foreground text-sm mb-4">আগ্রহী? ফর্ম পূরণ করুন, আমরা যোগাযোগ করবো।</p>
-
               <div className="space-y-3">
                 <Input placeholder="আপনার নাম *" value={name} onChange={(e) => setName(e.target.value)} />
                 <Input placeholder="ফোন নম্বর *" value={phone} onChange={(e) => setPhone(e.target.value)} />
                 <Input placeholder="ইমেইল (ঐচ্ছিক)" value={email} onChange={(e) => setEmail(e.target.value)} />
                 <Textarea placeholder="আপনার বার্তা (ঐচ্ছিক)" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} />
-
                 <div className="bg-muted p-3 rounded-md text-sm">
                   <div className="flex justify-between font-bold">
                     <span>{unit.name} — {unit.size}</span>
-                    <span className="text-secondary">৳27 Lakh</span>
+                    <span className="text-secondary">৳{(unit.price / 100000).toFixed(0)} Lakh</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">Booking Amount: ৳3,00,000</p>
                 </div>
-
-                <Button onClick={handleInquiry} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
-                  Submit Inquiry
-                </Button>
-
+                <Button onClick={handleInquiry} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">Submit Inquiry</Button>
                 <div className="text-center text-sm text-muted-foreground pt-2">
                   অথবা সরাসরি কল করুন:
                   <div className="flex flex-col gap-1 mt-2">
