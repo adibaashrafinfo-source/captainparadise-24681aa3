@@ -8,8 +8,8 @@ import { BookingProvider } from "@/contexts/BookingContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Index from "./pages/Index";
-import HotelRooms from "./pages/hotel/HotelRooms";
-import RoomDetail from "./pages/hotel/RoomDetail";
+import PropertyOverview from "./pages/property/PropertyOverview";
+import PropertyUnitDetail from "./pages/property/PropertyUnitDetail";
 import ResortOverview from "./pages/resort/ResortOverview";
 import ResortPackageDetail from "./pages/resort/ResortPackageDetail";
 import AgroProducts from "./pages/agro/AgroProducts";
@@ -33,8 +33,8 @@ const App = () => (
             <Navbar />
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/hotel" element={<HotelRooms />} />
-              <Route path="/hotel/:id" element={<RoomDetail />} />
+              <Route path="/property" element={<PropertyOverview />} />
+              <Route path="/property/:id" element={<PropertyUnitDetail />} />
               <Route path="/resort" element={<ResortOverview />} />
               <Route path="/resort/:id" element={<ResortPackageDetail />} />
               <Route path="/agro" element={<AgroProducts />} />

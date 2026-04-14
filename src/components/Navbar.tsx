@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const navLinks = [
   { label: "Home", path: "/" },
-  { label: "Hotel", path: "/hotel" },
+  { label: "Property", path: "/property" },
   { label: "Resort", path: "/resort" },
   { label: "Agro", path: "/agro" },
   { label: "Admin", path: "/admin" },
@@ -26,7 +26,6 @@ const Navbar = () => {
           <span className="text-xl text-primary-foreground font-serif">Paradise</span>
         </Link>
 
-        {/* Desktop */}
         <div className="hidden md:flex items-center gap-6">
           {navLinks.map((l) => (
             <Link
@@ -52,7 +51,6 @@ const Navbar = () => {
           </Link>
         </div>
 
-        {/* Mobile toggle */}
         <div className="flex items-center gap-3 md:hidden">
           <Link to="/agro/cart" className="relative">
             <ShoppingCart className="h-5 w-5 text-primary-foreground" />
@@ -68,7 +66,6 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile menu */}
       {open && (
         <div className="md:hidden bg-primary border-t border-primary/20 py-4">
           {navLinks.map((l) => (

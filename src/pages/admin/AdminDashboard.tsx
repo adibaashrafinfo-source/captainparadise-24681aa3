@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useBookings } from "@/contexts/BookingContext";
-import { rooms, resortPackages, agroProducts } from "@/data/mockData";
+import { propertyUnits, resortPackages, agroProducts } from "@/data/mockData";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Hotel, Trees, ShoppingBag, ClipboardList, Plus, Edit, Eye } from "lucide-react";
+import { Building2, Trees, ShoppingBag, ClipboardList, Plus, Edit } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -23,10 +23,9 @@ const statusColors: Record<string, string> = {
 
 const AdminDashboard = () => {
   const { bookings, orders, updateBookingStatus, updateOrderStatus } = useBookings();
-  const hotelBookings = bookings.filter((b) => b.type === "hotel");
+  const propertyInquiries = bookings.filter((b) => b.type === "property");
   const resortBookings = bookings.filter((b) => b.type === "resort");
 
-  const [roomForm, setRoomForm] = useState({ name: "", type: "single", price: "", size: "", capacity: "1", description: "", amenities: "", image: "" });
   const [pkgForm, setPkgForm] = useState({ name: "", type: "day", price: "", duration: "", maxGuests: "10", description: "", includes: "", image: "" });
   const [prodForm, setProdForm] = useState({ name: "", category: "cow", price: "", weight: "", age: "", breed: "", health: "", description: "", image: "" });
 
@@ -43,10 +42,10 @@ const AdminDashboard = () => {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           {[
-            { label: "Hotel Rooms", value: rooms.length, icon: Hotel, color: "bg-blue-500/10" },
+            { label: "Property Units", value: propertyUnits.length, icon: Building2, color: "bg-blue-500/10" },
             { label: "Resort Packages", value: resortPackages.length, icon: Trees, color: "bg-green-500/10" },
             { label: "Agro Products", value: agroProducts.length, icon: ShoppingBag, color: "bg-orange-500/10" },
-            { label: "Bookings", value: bookings.length, icon: ClipboardList, color: "bg-purple-500/10" },
+            { label: "Inquiries/Bookings", value: bookings.length, icon: ClipboardList, color: "bg-purple-500/10" },
             { label: "Agro Orders", value: orders.length, icon: ShoppingBag, color: "bg-pink-500/10" },
           ].map((s) => (
             <Card key={s.label}>
@@ -63,26 +62,24 @@ const AdminDashboard = () => {
           ))}
         </div>
 
-        <Tabs defaultValue="hotel-bookings">
+        <Tabs defaultValue="property-inquiries">
           <TabsList className="flex-wrap mb-6 h-auto gap-1">
-            <TabsTrigger value="hotel-bookings">Hotel Bookings</TabsTrigger>
+            <TabsTrigger value="property-inquiries">Property Inquiries</TabsTrigger>
             <TabsTrigger value="resort-bookings">Resort Bookings</TabsTrigger>
             <TabsTrigger value="agro-orders">Agro Orders</TabsTrigger>
-            <TabsTrigger value="rooms">Manage Rooms</TabsTrigger>
+            <TabsTrigger value="units">Manage Units</TabsTrigger>
             <TabsTrigger value="packages">Manage Packages</TabsTrigger>
             <TabsTrigger value="products">Manage Products</TabsTrigger>
           </TabsList>
 
-          {/* Hotel Bookings */}
-          <TabsContent value="hotel-bookings">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-semibold">Hotel Bookings ({hotelBookings.length})</h3>
-            </div>
-            {hotelBookings.length === 0 ? (
-              <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো হোটেল বুকিং নেই। গ্রাহকরা বুকিং করলে এখানে দেখাবে।</CardContent></Card>
+          {/* Property Inquiries */}
+          <TabsContent value="property-inquiries">
+            <h3 className="text-xl font-semibold mb-4">Property Inquiries ({propertyInquiries.length})</h3>
+            {propertyInquiries.length === 0 ? (
+              <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো প্রপার্টি ইনকোয়ারি নেই। গ্রাহকরা আগ্রহ জানালে এখানে দেখাবে।</CardContent></Card>
             ) : (
               <div className="space-y-3">
-                {hotelBookings.map((b) => (
+                {propertyInquiries.map((b) => (
                   <Card key={b.id}>
                     <CardContent className="p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -92,7 +89,6 @@ const AdminDashboard = () => {
                             <Badge className={statusColors[b.status]}>{b.status}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground">👤 {b.guestName} • 📞 {b.phone}</p>
-                          <p className="text-sm text-muted-foreground">📅 {b.checkIn} → {b.checkOut} • 👥 {b.guests} guest(s)</p>
                           {b.email && <p className="text-sm text-muted-foreground">✉️ {b.email}</p>}
                           <p className="text-sm font-bold text-secondary mt-1">৳{b.totalPrice.toLocaleString()}</p>
                         </div>
@@ -114,9 +110,7 @@ const AdminDashboard = () => {
 
           {/* Resort Bookings */}
           <TabsContent value="resort-bookings">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-semibold">Resort Bookings ({resortBookings.length})</h3>
-            </div>
+            <h3 className="text-xl font-semibold mb-4">Resort Bookings ({resortBookings.length})</h3>
             {resortBookings.length === 0 ? (
               <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো রিসোর্ট বুকিং নেই।</CardContent></Card>
             ) : (
@@ -151,9 +145,7 @@ const AdminDashboard = () => {
 
           {/* Agro Orders */}
           <TabsContent value="agro-orders">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-semibold">Agro E-commerce Orders ({orders.length})</h3>
-            </div>
+            <h3 className="text-xl font-semibold mb-4">Agro E-commerce Orders ({orders.length})</h3>
             {orders.length === 0 ? (
               <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো অর্ডার নেই। গ্রাহকরা অনলাইনে অর্ডার করলে এখানে দেখাবে।</CardContent></Card>
             ) : (
@@ -196,52 +188,19 @@ const AdminDashboard = () => {
             )}
           </TabsContent>
 
-          {/* Manage Rooms */}
-          <TabsContent value="rooms">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-semibold">Hotel Rooms ({rooms.length})</h3>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90"><Plus className="h-4 w-4 mr-2" /> Add Room</Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-                  <DialogHeader><DialogTitle>Add New Room</DialogTitle></DialogHeader>
-                  <div className="space-y-3">
-                    <Input placeholder="Room Name" value={roomForm.name} onChange={(e) => setRoomForm({ ...roomForm, name: e.target.value })} />
-                    <Select value={roomForm.type} onValueChange={(v) => setRoomForm({ ...roomForm, type: v })}>
-                      <SelectTrigger><SelectValue placeholder="Room Type" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="single">Single</SelectItem>
-                        <SelectItem value="deluxe">Deluxe</SelectItem>
-                        <SelectItem value="suite">Suite</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Input placeholder="Price per night (৳)" type="number" value={roomForm.price} onChange={(e) => setRoomForm({ ...roomForm, price: e.target.value })} />
-                    <Input placeholder="Room Size (e.g. 350 sq ft)" value={roomForm.size} onChange={(e) => setRoomForm({ ...roomForm, size: e.target.value })} />
-                    <Input placeholder="Capacity" type="number" value={roomForm.capacity} onChange={(e) => setRoomForm({ ...roomForm, capacity: e.target.value })} />
-                    <Textarea placeholder="Description" value={roomForm.description} onChange={(e) => setRoomForm({ ...roomForm, description: e.target.value })} />
-                    <Input placeholder="Amenities (comma-separated)" value={roomForm.amenities} onChange={(e) => setRoomForm({ ...roomForm, amenities: e.target.value })} />
-                    <Input placeholder="Image URL" value={roomForm.image} onChange={(e) => setRoomForm({ ...roomForm, image: e.target.value })} />
-                    <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => toast.success("Room added! (Demo mode — will save to database when backend is connected)")}>
-                      Save Room
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </div>
+          {/* Manage Units */}
+          <TabsContent value="units">
+            <h3 className="text-xl font-semibold mb-4">Property Units ({propertyUnits.length})</h3>
             <div className="space-y-3">
-              {rooms.map((r) => (
-                <Card key={r.id}>
+              {propertyUnits.map((u) => (
+                <Card key={u.id}>
                   <CardContent className="p-4 flex items-center gap-4">
-                    <img src={r.image} alt={r.name} className="h-16 w-24 object-cover rounded-md" />
+                    <img src={u.floorPlan} alt={u.name} className="h-16 w-24 object-contain rounded-md bg-muted" />
                     <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="font-semibold">{r.name}</p>
-                        <Badge variant="outline" className="uppercase text-xs">{r.type}</Badge>
-                      </div>
-                      <p className="text-sm text-muted-foreground">{r.size} • {r.capacity} guests • {r.amenities.length} amenities</p>
+                      <p className="font-semibold">{u.name} — {u.size}</p>
+                      <p className="text-sm text-muted-foreground">{u.beds} Beds • {u.toilets} Baths • {u.balconies} Balconies</p>
                     </div>
-                    <span className="text-secondary font-bold text-lg">৳{r.price.toLocaleString()}</span>
+                    <span className="text-secondary font-bold text-lg">৳{(u.price / 100000).toFixed(0)} Lakh</span>
                     <Button variant="outline" size="icon"><Edit className="h-4 w-4" /></Button>
                   </CardContent>
                 </Card>
@@ -270,7 +229,7 @@ const AdminDashboard = () => {
                       </SelectContent>
                     </Select>
                     <Input placeholder="Price per person (৳)" type="number" value={pkgForm.price} onChange={(e) => setPkgForm({ ...pkgForm, price: e.target.value })} />
-                    <Input placeholder="Duration (e.g. Full Day 9AM-6PM)" value={pkgForm.duration} onChange={(e) => setPkgForm({ ...pkgForm, duration: e.target.value })} />
+                    <Input placeholder="Duration" value={pkgForm.duration} onChange={(e) => setPkgForm({ ...pkgForm, duration: e.target.value })} />
                     <Input placeholder="Max Guests" type="number" value={pkgForm.maxGuests} onChange={(e) => setPkgForm({ ...pkgForm, maxGuests: e.target.value })} />
                     <Textarea placeholder="Description" value={pkgForm.description} onChange={(e) => setPkgForm({ ...pkgForm, description: e.target.value })} />
                     <Input placeholder="Includes (comma-separated)" value={pkgForm.includes} onChange={(e) => setPkgForm({ ...pkgForm, includes: e.target.value })} />
@@ -323,12 +282,12 @@ const AdminDashboard = () => {
                     </Select>
                     <Input placeholder="Price (৳)" type="number" value={prodForm.price} onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })} />
                     <Input placeholder="Breed" value={prodForm.breed} onChange={(e) => setProdForm({ ...prodForm, breed: e.target.value })} />
-                    <Input placeholder="Weight (e.g. 280 kg)" value={prodForm.weight} onChange={(e) => setProdForm({ ...prodForm, weight: e.target.value })} />
-                    <Input placeholder="Age (e.g. 3 years)" value={prodForm.age} onChange={(e) => setProdForm({ ...prodForm, age: e.target.value })} />
+                    <Input placeholder="Weight" value={prodForm.weight} onChange={(e) => setProdForm({ ...prodForm, weight: e.target.value })} />
+                    <Input placeholder="Age" value={prodForm.age} onChange={(e) => setProdForm({ ...prodForm, age: e.target.value })} />
                     <Input placeholder="Health Status" value={prodForm.health} onChange={(e) => setProdForm({ ...prodForm, health: e.target.value })} />
                     <Textarea placeholder="Description" value={prodForm.description} onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })} />
                     <Input placeholder="Image URL" value={prodForm.image} onChange={(e) => setProdForm({ ...prodForm, image: e.target.value })} />
-                    <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => toast.success("Product added! (Demo mode — ই-কমার্স সিস্টেমে সেভ হবে ব্যাকএন্ড কানেক্ট করলে)")}>
+                    <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => toast.success("Product added! (Demo mode)")}>
                       Save Product
                     </Button>
                   </div>
@@ -345,7 +304,7 @@ const AdminDashboard = () => {
                         <p className="font-semibold">{p.name}</p>
                         <Badge variant="outline" className="uppercase text-xs">{p.category}</Badge>
                       </div>
-                      <p className="text-sm text-muted-foreground">{p.breed} • {p.weight} • {p.age} • {p.health}</p>
+                      <p className="text-sm text-muted-foreground">{p.breed} • {p.weight} • {p.age}</p>
                     </div>
                     <span className="text-secondary font-bold text-lg">৳{p.price.toLocaleString()}</span>
                     <Button variant="outline" size="icon"><Edit className="h-4 w-4" /></Button>

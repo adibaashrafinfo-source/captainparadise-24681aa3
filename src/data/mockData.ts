@@ -1,76 +1,150 @@
-// ===== HOTEL DATA =====
-export interface Room {
+// ===== REAL ESTATE DATA =====
+import building3dView from "@/assets/building-3d-view.jpg";
+import rooftopGarden from "@/assets/rooftop-garden.jpg";
+import locationMap from "@/assets/location-map.jpg";
+import floorPlanTypical from "@/assets/floor-plan-typical.jpg";
+import floorPlanUnitA from "@/assets/floor-plan-unit-a.jpg";
+import floorPlanUnitB from "@/assets/floor-plan-unit-b.jpg";
+import floorPlanUnitC from "@/assets/floor-plan-unit-c.jpg";
+import floorPlanUnitD from "@/assets/floor-plan-unit-d.jpg";
+
+export interface PropertyUnit {
   id: string;
   name: string;
-  type: "single" | "deluxe" | "suite";
-  price: number;
-  image: string;
-  images: string[];
-  description: string;
-  amenities: string[];
-  capacity: number;
   size: string;
+  price: number;
+  floorPlan: string;
+  beds: number;
+  living: number;
+  dining: number;
+  kitchen: number;
+  toilets: number;
+  balconies: number;
+  parking: boolean;
+  description: string;
 }
 
-export const rooms: Room[] = [
+export const projectInfo = {
+  name: "Captain Paradise",
+  company: "Captain Real Estate Ltd.",
+  tagline: "Navigating dreams to meet driveways..",
+  motto: "Inspired Living, Intelligent Solutions",
+  location: "112, Flora Pass Road, South Khulshi, Chattogram",
+  landArea: "10.35 Katha",
+  projectType: "Commercial cum Residential Project",
+  stories: "12 Storied (2 Basement + Ground + 9 Floor)",
+  basements: 2,
+  totalApartments: 36,
+  totalParking: 36,
+  lifts: 2,
+  stairs: 1,
+  apartmentsPerFloor: 4,
+  unitSize: "1,600 sft (+/-)",
+  estimatedDuration: "36 months",
+  landSharePrice: 2700000, // 27 lakh
+  bookingAmount: 300000, // 3 lakh
+  ownerAssociationDeposit: 50000, // 50,000
+  contactNumbers: ["+880 1881-637074", "+880 1858-164954"],
+  images: {
+    building3d: building3dView,
+    rooftop: rooftopGarden,
+    locationMap: locationMap,
+    floorPlanTypical: floorPlanTypical,
+  },
+  introduction: "Captain Real Estate Ltd. specializes in luxury real estate tailored for them who value precision, prestige, and security. With a commitment to excellence and timeless design, we offer properties that stand strong as both homes and investments. Here, you can experience the artistry of real estate and find your Compass in the Real Estate Landscape.",
+  nearbyPlaces: [
+    "Chattogram Veterinary and Animal Sciences University",
+    "Port City University",
+    "Prime University",
+    "USTC Medical College",
+    "Medical Centre Hospital",
+    "Holy Crescent Hospital",
+    "Pahartoli College",
+    "Foy's Lake",
+    "Chattogram Zoo",
+    "Sea World",
+    "Jhautola Market",
+    "Shwapno Super Shop",
+  ],
+  termsAndConditions: [
+    "4 apartment will be constructed per floor and a total of 36 apartments will be constructed in the building.",
+    "Clients can book/reserve a flat by filling the Booking Form and paying ৳3,00,000 only.",
+    "Captain Real Estate Ltd. will prepare 2 original SALE DEED on non-judicial stamp after getting down payment.",
+    "Each apartment will be distributed through a transparent lottery in the presence of all shareholders.",
+    "Parking shall be open to share owners.",
+    "Building construction costs will be borne equally by all the shareholders.",
+    "Total land share value ৳27,00,000 per flat.",
+    "Balance amount will be paid before 1 week of land registration.",
+    "For cancellation, 10% of paid amount will be deducted as cancellation charge.",
+  ],
+  registrationPackage: [
+    "Land registration with mutation",
+    "Working plan",
+    "CDA plan",
+    "Soil Test",
+  ],
+};
+
+export const propertyUnits: PropertyUnit[] = [
   {
-    id: "room-1",
-    name: "Classic Single Room",
-    type: "single",
-    price: 3500,
-    image: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=800",
-    images: [
-      "https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=800",
-      "https://images.unsplash.com/photo-1590490360182-c33d955f4e24?w=800",
-    ],
-    description: "A cozy single room with modern amenities, perfect for solo travelers seeking comfort and tranquility.",
-    amenities: ["WiFi", "AC", "TV", "Room Service", "Hot Water"],
-    capacity: 1,
-    size: "200 sq ft",
+    id: "unit-a",
+    name: "Unit A",
+    size: "1,600 sft",
+    price: 2700000,
+    floorPlan: floorPlanUnitA,
+    beds: 3,
+    living: 1,
+    dining: 1,
+    kitchen: 1,
+    toilets: 3,
+    balconies: 3,
+    parking: true,
+    description: "A beautifully designed 3-bedroom apartment with spacious living and dining areas, modern kitchen, 3 bathrooms, and 3 private balconies. Includes dedicated car parking.",
   },
   {
-    id: "room-2",
-    name: "Deluxe Double Room",
-    type: "deluxe",
-    price: 5500,
-    image: "https://images.unsplash.com/photo-1591088398332-8a7791972843?w=800",
-    images: [
-      "https://images.unsplash.com/photo-1591088398332-8a7791972843?w=800",
-      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800",
-    ],
-    description: "Spacious deluxe room with premium furnishings, balcony views, and luxury bathroom amenities.",
-    amenities: ["WiFi", "AC", "TV", "Room Service", "Hot Water", "Mini Bar", "Balcony", "Breakfast"],
-    capacity: 2,
-    size: "350 sq ft",
+    id: "unit-b",
+    name: "Unit B",
+    size: "1,600 sft",
+    price: 2700000,
+    floorPlan: floorPlanUnitB,
+    beds: 3,
+    living: 1,
+    dining: 1,
+    kitchen: 1,
+    toilets: 3,
+    balconies: 3,
+    parking: true,
+    description: "Premium corner unit featuring 3 well-appointed bedrooms including a master suite, open-plan living and dining, contemporary kitchen, and 3 airy balconies with city views.",
   },
   {
-    id: "room-3",
-    name: "Royal Suite",
-    type: "suite",
-    price: 9500,
-    image: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=800",
-    images: [
-      "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=800",
-      "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=800",
-    ],
-    description: "Our finest suite offering panoramic views, a private lounge area, jacuzzi, and personalized butler service.",
-    amenities: ["WiFi", "AC", "TV", "Room Service", "Hot Water", "Mini Bar", "Balcony", "Breakfast", "Jacuzzi", "Butler Service", "Living Room"],
-    capacity: 4,
-    size: "600 sq ft",
+    id: "unit-c",
+    name: "Unit C",
+    size: "1,600 sft",
+    price: 2700000,
+    floorPlan: floorPlanUnitC,
+    beds: 3,
+    living: 1,
+    dining: 1,
+    kitchen: 1,
+    toilets: 3,
+    balconies: 3,
+    parking: true,
+    description: "Elegantly laid out apartment with 3 generously sized bedrooms, a family living area, formal dining space, 3 modern bathrooms, and 3 balconies overlooking greenery.",
   },
   {
-    id: "room-4",
-    name: "Family Deluxe Room",
-    type: "deluxe",
-    price: 7000,
-    image: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=800",
-    images: [
-      "https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=800",
-    ],
-    description: "Perfect for families, featuring two queen beds and a comfortable sitting area with garden views.",
-    amenities: ["WiFi", "AC", "TV", "Room Service", "Hot Water", "Mini Bar", "Breakfast", "Garden View"],
-    capacity: 4,
-    size: "450 sq ft",
+    id: "unit-d",
+    name: "Unit D",
+    size: "1,600 sft",
+    price: 2700000,
+    floorPlan: floorPlanUnitD,
+    beds: 3,
+    living: 1,
+    dining: 1,
+    kitchen: 1,
+    toilets: 3,
+    balconies: 3,
+    parking: true,
+    description: "Spacious corner unit with family living room, 3 bedrooms with attached utilities, modern kitchen, 3 well-ventilated balconies, and included parking space.",
   },
 ];
 
@@ -179,9 +253,7 @@ export const agroProducts: AgroProduct[] = [
     category: "cow",
     price: 120000,
     image: "https://images.unsplash.com/photo-1527153907251-24da967e9eda?w=800",
-    images: [
-      "https://images.unsplash.com/photo-1527153907251-24da967e9eda?w=800",
-    ],
+    images: ["https://images.unsplash.com/photo-1527153907251-24da967e9eda?w=800"],
     description: "Strong and healthy Deshi bull, raised on natural pasture. Ideal for Qurbani.",
     weight: "350 kg",
     age: "4 years",
@@ -194,9 +266,7 @@ export const agroProducts: AgroProduct[] = [
     category: "goat",
     price: 18000,
     image: "https://images.unsplash.com/photo-1524024973431-2ad916746264?w=800",
-    images: [
-      "https://images.unsplash.com/photo-1524024973431-2ad916746264?w=800",
-    ],
+    images: ["https://images.unsplash.com/photo-1524024973431-2ad916746264?w=800"],
     description: "Premium Black Bengal goat, known for tender meat quality. Farm-raised with care.",
     weight: "25 kg",
     age: "1.5 years",
@@ -209,9 +279,7 @@ export const agroProducts: AgroProduct[] = [
     category: "goat",
     price: 22000,
     image: "https://images.unsplash.com/photo-1533318087102-b3ad366ed041?w=800",
-    images: [
-      "https://images.unsplash.com/photo-1533318087102-b3ad366ed041?w=800",
-    ],
+    images: ["https://images.unsplash.com/photo-1533318087102-b3ad366ed041?w=800"],
     description: "Large Jamunapari breed goat, excellent for both milk and meat. Well-maintained.",
     weight: "35 kg",
     age: "2 years",
@@ -224,9 +292,7 @@ export const agroProducts: AgroProduct[] = [
     category: "cow",
     price: 150000,
     image: "https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=800",
-    images: [
-      "https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=800",
-    ],
+    images: ["https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=800"],
     description: "High-quality Friesian crossbreed, excellent milk production. Strong and healthy.",
     weight: "400 kg",
     age: "3.5 years",
@@ -239,9 +305,7 @@ export const agroProducts: AgroProduct[] = [
     category: "goat",
     price: 28000,
     image: "https://images.unsplash.com/photo-1560942485-b2a11cc13456?w=800",
-    images: [
-      "https://images.unsplash.com/photo-1560942485-b2a11cc13456?w=800",
-    ],
+    images: ["https://images.unsplash.com/photo-1560942485-b2a11cc13456?w=800"],
     description: "Imported Boer breed goat, large-sized with excellent meat yield.",
     weight: "45 kg",
     age: "2 years",
@@ -253,7 +317,7 @@ export const agroProducts: AgroProduct[] = [
 // ===== BOOKING & ORDER TYPES =====
 export interface Booking {
   id: string;
-  type: "hotel" | "resort";
+  type: "property" | "resort";
   itemId: string;
   itemName: string;
   guestName: string;
@@ -287,8 +351,8 @@ export interface Order {
 
 // ===== TESTIMONIALS =====
 export const testimonials = [
-  { name: "Rahim Ahmed", text: "Amazing hotel experience! The rooms were spotless and the staff was incredibly welcoming.", rating: 5 },
+  { name: "Rahim Ahmed", text: "Captain Paradise is the best investment I've made. Premium location and excellent build quality.", rating: 5 },
   { name: "Fatima Khan", text: "The resort weekend was unforgettable. Kids loved the pool and we enjoyed the BBQ night.", rating: 5 },
   { name: "Karim Hossain", text: "Bought a cow from their agro section — healthy, well-fed, and delivered on time!", rating: 4 },
-  { name: "Nasreen Begum", text: "Corporate retreat was perfectly organized. Great facilities and food.", rating: 5 },
+  { name: "Nasreen Begum", text: "Transparent dealing and professional approach. Proud to be a shareholder of Captain Paradise.", rating: 5 },
 ];
