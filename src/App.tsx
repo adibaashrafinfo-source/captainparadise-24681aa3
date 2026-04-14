@@ -3,23 +3,52 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index.tsx";
-import NotFound from "./pages/NotFound.tsx";
+import { CartProvider } from "@/contexts/CartContext";
+import { BookingProvider } from "@/contexts/BookingContext";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import Index from "./pages/Index";
+import HotelRooms from "./pages/hotel/HotelRooms";
+import RoomDetail from "./pages/hotel/RoomDetail";
+import ResortOverview from "./pages/resort/ResortOverview";
+import ResortPackageDetail from "./pages/resort/ResortPackageDetail";
+import AgroProducts from "./pages/agro/AgroProducts";
+import AgroProductDetail from "./pages/agro/AgroProductDetail";
+import Cart from "./pages/agro/Cart";
+import Checkout from "./pages/agro/Checkout";
+import OrderConfirmation from "./pages/agro/OrderConfirmation";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <CartProvider>
+        <BookingProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Navbar />
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/hotel" element={<HotelRooms />} />
+              <Route path="/hotel/:id" element={<RoomDetail />} />
+              <Route path="/resort" element={<ResortOverview />} />
+              <Route path="/resort/:id" element={<ResortPackageDetail />} />
+              <Route path="/agro" element={<AgroProducts />} />
+              <Route path="/agro/cart" element={<Cart />} />
+              <Route path="/agro/checkout" element={<Checkout />} />
+              <Route path="/agro/order-confirmation" element={<OrderConfirmation />} />
+              <Route path="/agro/:id" element={<AgroProductDetail />} />
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+            <Footer />
+          </BrowserRouter>
+        </BookingProvider>
+      </CartProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
