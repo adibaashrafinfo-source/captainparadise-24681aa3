@@ -107,7 +107,7 @@ const AdminDashboard = () => {
     if (!pkgForm.name || !pkgForm.price) { toast.error("নাম ও প্রাইস দিন"); return; }
     const data: ResortPackage = {
       id: editingPkg?.id || `pkg-${Date.now()}`,
-      name: pkgForm.name, type: pkgForm.type as ResortPackage["type"], price: Number(pkgForm.price),
+      name: pkgForm.name, type: pkgForm.type as "day" | "night" | "corporate", price: Number(pkgForm.price),
       duration: pkgForm.duration, maxGuests: Number(pkgForm.maxGuests), description: pkgForm.description,
       includes: pkgForm.includes.split(",").map((s) => s.trim()).filter(Boolean),
       image: pkgForm.image || "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800",
@@ -134,7 +134,7 @@ const AdminDashboard = () => {
     if (!prodForm.name || !prodForm.price) { toast.error("নাম ও প্রাইস দিন"); return; }
     const data: AgroProduct = {
       id: editingProd?.id || `agro-${Date.now()}`,
-      name: prodForm.name, category: prodForm.category as AgroProduct["category"], price: Number(prodForm.price),
+      name: prodForm.name, category: prodForm.category as "cow" | "goat", price: Number(prodForm.price),
       weight: prodForm.weight, age: prodForm.age, breed: prodForm.breed, health: prodForm.health,
       description: prodForm.description,
       image: prodForm.image || "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800",
