@@ -334,8 +334,8 @@ const AdminDashboard = () => {
                         {dbBookings.slice(0, 5).map((b) => (
                           <div key={b.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
                             <div>
-                              <p className="font-medium">{b.guestName}</p>
-                              <p className="text-xs text-muted-foreground">{b.itemName}</p>
+                              <p className="font-medium">{b.guest_name}</p>
+                              <p className="text-xs text-muted-foreground">{b.item_name}</p>
                             </div>
                             <Badge className={statusColors[b.status]}>{b.status}</Badge>
                           </div>
@@ -354,8 +354,8 @@ const AdminDashboard = () => {
                         {dbOrders.slice(0, 5).map((o) => (
                           <div key={o.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
                             <div>
-                              <p className="font-medium">{o.customerName}</p>
-                              <p className="text-xs text-muted-foreground">৳{o.totalPrice.toLocaleString()}</p>
+                              <p className="font-medium">{o.customer_name}</p>
+                              <p className="text-xs text-muted-foreground">৳{o.total_price.toLocaleString()}</p>
                             </div>
                             <Badge className={statusColors[o.status]}>{o.status}</Badge>
                           </div>
@@ -383,14 +383,14 @@ const AdminDashboard = () => {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <p className="font-semibold">{b.itemName}</p>
+                            <p className="font-semibold">{b.item_name}</p>
                             <Badge className={statusColors[b.status]}>{b.status}</Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground">👤 {b.guestName} • 📞 {b.phone}</p>
+                          <p className="text-sm text-muted-foreground">👤 {b.guest_name} • 📞 {b.phone}</p>
                           {b.email && <p className="text-sm text-muted-foreground">✉️ {b.email}</p>}
-                          <p className="text-sm font-bold text-secondary mt-1">৳{b.totalPrice.toLocaleString()}</p>
+                          <p className="text-sm font-bold text-secondary mt-1">৳{b.total_price.toLocaleString()}</p>
                         </div>
-                        <Select value={b.status} onValueChange={(v) => { updateBookingStatus(b.id, v as any); toast.success("Status updated"); }}>
+                        <Select value={b.status} onValueChange={(v) => { updateBookingStatusDb(b.id, v as any); }}>
                           <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="pending">Pending</SelectItem>
@@ -421,13 +421,13 @@ const AdminDashboard = () => {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <p className="font-semibold">{b.itemName}</p>
+                            <p className="font-semibold">{b.item_name}</p>
                             <Badge className={statusColors[b.status]}>{b.status}</Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground">👤 {b.guestName} • 📞 {b.phone} • 📅 {b.checkIn} • 👥 {b.guests}</p>
-                          <p className="text-sm font-bold text-secondary mt-1">৳{b.totalPrice.toLocaleString()}</p>
+                          <p className="text-sm text-muted-foreground">👤 {b.guest_name} • 📞 {b.phone} • 📅 {b.check_in} • 👥 {b.guests}</p>
+                          <p className="text-sm font-bold text-secondary mt-1">৳{b.total_price.toLocaleString()}</p>
                         </div>
-                        <Select value={b.status} onValueChange={(v) => { updateBookingStatus(b.id, v as any); toast.success("Status updated"); }}>
+                        <Select value={b.status} onValueChange={(v) => { updateBookingStatusDb(b.id, v as any); }}>
                           <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="pending">Pending</SelectItem>
@@ -460,19 +460,19 @@ const AdminDashboard = () => {
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <p className="font-semibold">{o.id}</p>
                             <Badge className={statusColors[o.status]}>{o.status}</Badge>
-                            <Badge variant="outline">{o.paymentMethod.toUpperCase()}</Badge>
-                            <Badge variant="outline">{o.deliveryOption === "delivery" ? "🚚 Delivery" : "🏪 Pickup"}</Badge>
+                            <Badge variant="outline">{o.payment_method.toUpperCase()}</Badge>
+                            <Badge variant="outline">{o.delivery_option === "delivery" ? "🚚 Delivery" : "🏪 Pickup"}</Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground">👤 {o.customerName} • 📞 {o.phone}</p>
+                          <p className="text-sm text-muted-foreground">👤 {o.customer_name} • 📞 {o.phone}</p>
                           {o.address && <p className="text-sm text-muted-foreground">📍 {o.address}</p>}
                           <div className="mt-2 space-y-1">
                             {o.items.map((i) => (
                               <p key={i.product.id} className="text-sm">• {i.product.name} × {i.quantity} = ৳{(i.product.price * i.quantity).toLocaleString()}</p>
                             ))}
                           </div>
-                          <p className="text-sm font-bold text-secondary mt-2">মোট: ৳{o.totalPrice.toLocaleString()}</p>
+                          <p className="text-sm font-bold text-secondary mt-2">মোট: ৳{o.total_price.toLocaleString()}</p>
                         </div>
-                        <Select value={o.status} onValueChange={(v) => { updateOrderStatus(o.id, v as any); toast.success("Status updated"); }}>
+                        <Select value={o.status} onValueChange={(v) => { updateOrderStatusDb(o.id, v as any); }}>
                           <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="pending">Pending</SelectItem>
