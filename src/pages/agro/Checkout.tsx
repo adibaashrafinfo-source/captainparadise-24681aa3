@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
-import { useBookings } from "@/contexts/BookingContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { Loader2 } from "lucide-react";
 
 const paymentMethods = [
   { id: "bkash" as const, name: "bKash", color: "bg-pink-500" },
@@ -17,38 +18,63 @@ const paymentMethods = [
 const Checkout = () => {
   const navigate = useNavigate();
   const { items, total, clearCart } = useCart();
-  const { addOrder } = useBookings();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [delivery, setDelivery] = useState<"pickup" | "delivery">("delivery");
   const [payment, setPayment] = useState<"bkash" | "nagad" | "cod">("cod");
+  const [submitting, setSubmitting] = useState(false);
 
   if (items.length === 0) {
     navigate("/agro/cart");
     return null;
   }
 
-  const handleOrder = () => {
+  const handleOrder = async () => {
     if (!name || !phone || (delivery === "delivery" && !address)) {
       toast.error("Please fill all required fields");
       return;
     }
-    addOrder({
-      id: `ORD-${Date.now()}`,
-      items: [...items],
-      customerName: name,
-      phone,
-      address,
-      deliveryOption: delivery,
-      paymentMethod: payment,
-      totalPrice: total,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    });
-    clearCart();
-    toast.success("Order placed successfully!");
-    navigate("/agro/order-confirmation");
+    setSubmitting(true);
+    try {
+      // Insert order
+      const { data: order, error: orderErr } = await supabase
+        .from("orders")
+        .insert({
+          customer_name: name,
+          phone,
+          address: delivery === "delivery" ? address : null,
+          delivery_option: delivery,
+          payment_method: payment,
+          total_price: total,
+          status: "pending",
+        })
+        .select("id")
+        .single();
+
+      if (orderErr) throw orderErr;
+
+      // Insert order items
+      const orderItems = items.map((item) => ({
+        order_id: order.id,
+        product_id: item.product.id,
+        product_name: item.product.name,
+        price: item.product.price,
+        quantity: item.quantity,
+      }));
+
+      const { error: itemsErr } = await supabase.from("order_items").insert(orderItems);
+      if (itemsErr) throw itemsErr;
+
+      clearCart();
+      toast.success("Order placed successfully!");
+      navigate("/agro/order-confirmation");
+    } catch (err: any) {
+      console.error("Order error:", err);
+      toast.error("অর্ডার দিতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -57,7 +83,6 @@ const Checkout = () => {
         <h1 className="text-3xl font-bold font-serif mb-8">Checkout</h1>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
-            {/* Customer Info */}
             <Card>
               <CardContent className="p-6 space-y-3">
                 <h3 className="font-semibold text-lg">Customer Information</h3>
@@ -67,7 +92,6 @@ const Checkout = () => {
               </CardContent>
             </Card>
 
-            {/* Delivery */}
             <Card>
               <CardContent className="p-6">
                 <h3 className="font-semibold text-lg mb-3">Delivery Option</h3>
@@ -85,7 +109,6 @@ const Checkout = () => {
               </CardContent>
             </Card>
 
-            {/* Payment */}
             <Card>
               <CardContent className="p-6">
                 <h3 className="font-semibold text-lg mb-3">Payment Method</h3>
@@ -114,7 +137,6 @@ const Checkout = () => {
             </Card>
           </div>
 
-          {/* Summary */}
           <Card className="h-fit sticky top-24">
             <CardContent className="p-6">
               <h3 className="text-xl font-semibold mb-4">Order Summary</h3>
@@ -128,8 +150,8 @@ const Checkout = () => {
                 <span>Total</span>
                 <span className="text-secondary">৳{total.toLocaleString()}</span>
               </div>
-              <Button onClick={handleOrder} className="w-full mt-4 bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
-                Place Order
+              <Button onClick={handleOrder} disabled={submitting} className="w-full mt-4 bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
+                {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Placing Order...</> : "Place Order"}
               </Button>
             </CardContent>
           </Card>
