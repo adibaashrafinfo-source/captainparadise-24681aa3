@@ -290,8 +290,8 @@ const AdminDashboard = () => {
                 { label: "Property Units", value: units.length, icon: Building2, color: "bg-blue-500/10", tab: "units" },
                 { label: "Resort Packages", value: packages.length, icon: Trees, color: "bg-green-500/10", tab: "packages" },
                 { label: "Agro Products", value: products.length, icon: ShoppingBag, color: "bg-orange-500/10", tab: "products" },
-                { label: "Inquiries/Bookings", value: bookings.length, icon: ClipboardList, color: "bg-purple-500/10", tab: "property-inquiries" },
-                { label: "Agro Orders", value: orders.length, icon: Package, color: "bg-pink-500/10", tab: "agro-orders" },
+                { label: "Inquiries/Bookings", value: dbBookings.length, icon: ClipboardList, color: "bg-purple-500/10", tab: "property-inquiries" },
+                { label: "Agro Orders", value: dbOrders.length, icon: Package, color: "bg-pink-500/10", tab: "agro-orders" },
               ].map((s) => (
                 <Card key={s.label} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setActiveTab(s.tab)}>
                   <CardContent className="p-4 flex items-center gap-3">
@@ -313,11 +313,11 @@ const AdminDashboard = () => {
                 <Card>
                   <CardContent className="p-5">
                     <h3 className="font-semibold mb-3">Recent Inquiries & Bookings</h3>
-                    {bookings.length === 0 ? (
+                    {dbBookings.length === 0 ? (
                       <p className="text-sm text-muted-foreground">কোনো ইনকোয়ারি/বুকিং নেই</p>
                     ) : (
                       <div className="space-y-2">
-                        {bookings.slice(0, 5).map((b) => (
+                        {dbBookings.slice(0, 5).map((b) => (
                           <div key={b.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
                             <div>
                               <p className="font-medium">{b.guestName}</p>
@@ -333,11 +333,11 @@ const AdminDashboard = () => {
                 <Card>
                   <CardContent className="p-5">
                     <h3 className="font-semibold mb-3">Recent Agro Orders</h3>
-                    {orders.length === 0 ? (
+                    {dbOrders.length === 0 ? (
                       <p className="text-sm text-muted-foreground">কোনো অর্ডার নেই</p>
                     ) : (
                       <div className="space-y-2">
-                        {orders.slice(0, 5).map((o) => (
+                        {dbOrders.slice(0, 5).map((o) => (
                           <div key={o.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
                             <div>
                               <p className="font-medium">{o.customerName}</p>
@@ -433,12 +433,12 @@ const AdminDashboard = () => {
       case "agro-orders":
         return (
           <div>
-            <h2 className="text-2xl font-bold font-serif mb-6">Agro E-commerce Orders ({orders.length})</h2>
-            {orders.length === 0 ? (
+            <h2 className="text-2xl font-bold font-serif mb-6">Agro E-commerce Orders ({dbOrders.length})</h2>
+            {dbOrders.length === 0 ? (
               <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো অর্ডার নেই।</CardContent></Card>
             ) : (
               <div className="space-y-3">
-                {orders.map((o) => (
+                {dbOrders.map((o) => (
                   <Card key={o.id}>
                     <CardContent className="p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
