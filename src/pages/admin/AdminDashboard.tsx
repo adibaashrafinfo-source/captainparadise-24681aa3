@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { useBookings } from "@/contexts/BookingContext";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,9 +75,6 @@ interface DbAgroProduct {
 const AdminDashboard = () => {
   const { user, isAdmin, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
-  const { bookings, orders, updateBookingStatus, updateOrderStatus } = useBookings();
-  const propertyInquiries = bookings.filter((b) => b.type === "property");
-  const resortBookings = bookings.filter((b) => b.type === "resort");
 
   const [activeTab, setActiveTab] = useState("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -87,6 +84,10 @@ const AdminDashboard = () => {
   const [units, setUnits] = useState<DbPropertyUnit[]>([]);
   const [packages, setPackages] = useState<DbResortPackage[]>([]);
   const [products, setProducts] = useState<DbAgroProduct[]>([]);
+  const [dbOrders, setDbOrders] = useState<any[]>([]);
+  const [dbBookings, setDbBookings] = useState<any[]>([]);
+  const propertyInquiries = dbBookings.filter((b: any) => b.type === "property");
+  const resortBookings = dbBookings.filter((b: any) => b.type === "resort");
 
   // Dialog states
   const [unitDialogOpen, setUnitDialogOpen] = useState(false);
@@ -130,14 +131,18 @@ const AdminDashboard = () => {
   // Fetch data
   const fetchData = async () => {
     setDataLoading(true);
-    const [unitsRes, pkgRes, prodRes] = await Promise.all([
+    const [unitsRes, pkgRes, prodRes, ordersRes, bookingsRes] = await Promise.all([
       supabase.from("property_units").select("*").order("sort_order"),
       supabase.from("resort_packages").select("*").order("sort_order"),
       supabase.from("agro_products").select("*").order("sort_order"),
+      supabase.from("orders").select("*, order_items(*)").order("created_at", { ascending: false }),
+      supabase.from("bookings").select("*").order("created_at", { ascending: false }),
     ]);
     if (unitsRes.data) setUnits(unitsRes.data as DbPropertyUnit[]);
     if (pkgRes.data) setPackages(pkgRes.data as DbResortPackage[]);
     if (prodRes.data) setProducts(prodRes.data as DbAgroProduct[]);
+    if (ordersRes.data) setDbOrders(ordersRes.data);
+    if (bookingsRes.data) setDbBookings(bookingsRes.data);
     setDataLoading(false);
   };
 
@@ -254,6 +259,20 @@ const AdminDashboard = () => {
     toast.success("লগআউট সফল!");
   };
 
+  const updateBookingStatusDb = async (id: string, status: string) => {
+    const { error } = await supabase.from("bookings").update({ status }).eq("id", id);
+    if (error) { toast.error("স্ট্যাটাস আপডেট ব্যর্থ"); return; }
+    setDbBookings((prev) => prev.map((b: any) => b.id === id ? { ...b, status } : b));
+    toast.success("Status updated");
+  };
+
+  const updateOrderStatusDb = async (id: string, status: string) => {
+    const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+    if (error) { toast.error("স্ট্যাটাস আপডেট ব্যর্থ"); return; }
+    setDbOrders((prev) => prev.map((o: any) => o.id === id ? { ...o, status } : o));
+    toast.success("Status updated");
+  };
+
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center pt-16">
@@ -285,8 +304,8 @@ const AdminDashboard = () => {
                 { label: "Property Units", value: units.length, icon: Building2, color: "bg-blue-500/10", tab: "units" },
                 { label: "Resort Packages", value: packages.length, icon: Trees, color: "bg-green-500/10", tab: "packages" },
                 { label: "Agro Products", value: products.length, icon: ShoppingBag, color: "bg-orange-500/10", tab: "products" },
-                { label: "Inquiries/Bookings", value: bookings.length, icon: ClipboardList, color: "bg-purple-500/10", tab: "property-inquiries" },
-                { label: "Agro Orders", value: orders.length, icon: Package, color: "bg-pink-500/10", tab: "agro-orders" },
+                { label: "Inquiries/Bookings", value: dbBookings.length, icon: ClipboardList, color: "bg-purple-500/10", tab: "property-inquiries" },
+                { label: "Agro Orders", value: dbOrders.length, icon: Package, color: "bg-pink-500/10", tab: "agro-orders" },
               ].map((s) => (
                 <Card key={s.label} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setActiveTab(s.tab)}>
                   <CardContent className="p-4 flex items-center gap-3">
@@ -308,15 +327,15 @@ const AdminDashboard = () => {
                 <Card>
                   <CardContent className="p-5">
                     <h3 className="font-semibold mb-3">Recent Inquiries & Bookings</h3>
-                    {bookings.length === 0 ? (
+                    {dbBookings.length === 0 ? (
                       <p className="text-sm text-muted-foreground">কোনো ইনকোয়ারি/বুকিং নেই</p>
                     ) : (
                       <div className="space-y-2">
-                        {bookings.slice(0, 5).map((b) => (
+                        {dbBookings.slice(0, 5).map((b) => (
                           <div key={b.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
                             <div>
-                              <p className="font-medium">{b.guestName}</p>
-                              <p className="text-xs text-muted-foreground">{b.itemName}</p>
+                              <p className="font-medium">{b.guest_name}</p>
+                              <p className="text-xs text-muted-foreground">{b.item_name}</p>
                             </div>
                             <Badge className={statusColors[b.status]}>{b.status}</Badge>
                           </div>
@@ -328,15 +347,15 @@ const AdminDashboard = () => {
                 <Card>
                   <CardContent className="p-5">
                     <h3 className="font-semibold mb-3">Recent Agro Orders</h3>
-                    {orders.length === 0 ? (
+                    {dbOrders.length === 0 ? (
                       <p className="text-sm text-muted-foreground">কোনো অর্ডার নেই</p>
                     ) : (
                       <div className="space-y-2">
-                        {orders.slice(0, 5).map((o) => (
+                        {dbOrders.slice(0, 5).map((o) => (
                           <div key={o.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
                             <div>
-                              <p className="font-medium">{o.customerName}</p>
-                              <p className="text-xs text-muted-foreground">৳{o.totalPrice.toLocaleString()}</p>
+                              <p className="font-medium">{o.customer_name}</p>
+                              <p className="text-xs text-muted-foreground">৳{o.total_price.toLocaleString()}</p>
                             </div>
                             <Badge className={statusColors[o.status]}>{o.status}</Badge>
                           </div>
@@ -364,14 +383,14 @@ const AdminDashboard = () => {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <p className="font-semibold">{b.itemName}</p>
+                            <p className="font-semibold">{b.item_name}</p>
                             <Badge className={statusColors[b.status]}>{b.status}</Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground">👤 {b.guestName} • 📞 {b.phone}</p>
+                          <p className="text-sm text-muted-foreground">👤 {b.guest_name} • 📞 {b.phone}</p>
                           {b.email && <p className="text-sm text-muted-foreground">✉️ {b.email}</p>}
-                          <p className="text-sm font-bold text-secondary mt-1">৳{b.totalPrice.toLocaleString()}</p>
+                          <p className="text-sm font-bold text-secondary mt-1">৳{b.total_price.toLocaleString()}</p>
                         </div>
-                        <Select value={b.status} onValueChange={(v) => { updateBookingStatus(b.id, v as any); toast.success("Status updated"); }}>
+                        <Select value={b.status} onValueChange={(v) => { updateBookingStatusDb(b.id, v as any); }}>
                           <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="pending">Pending</SelectItem>
@@ -402,13 +421,13 @@ const AdminDashboard = () => {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <p className="font-semibold">{b.itemName}</p>
+                            <p className="font-semibold">{b.item_name}</p>
                             <Badge className={statusColors[b.status]}>{b.status}</Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground">👤 {b.guestName} • 📞 {b.phone} • 📅 {b.checkIn} • 👥 {b.guests}</p>
-                          <p className="text-sm font-bold text-secondary mt-1">৳{b.totalPrice.toLocaleString()}</p>
+                          <p className="text-sm text-muted-foreground">👤 {b.guest_name} • 📞 {b.phone} • 📅 {b.check_in} • 👥 {b.guests}</p>
+                          <p className="text-sm font-bold text-secondary mt-1">৳{b.total_price.toLocaleString()}</p>
                         </div>
-                        <Select value={b.status} onValueChange={(v) => { updateBookingStatus(b.id, v as any); toast.success("Status updated"); }}>
+                        <Select value={b.status} onValueChange={(v) => { updateBookingStatusDb(b.id, v as any); }}>
                           <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="pending">Pending</SelectItem>
@@ -428,12 +447,12 @@ const AdminDashboard = () => {
       case "agro-orders":
         return (
           <div>
-            <h2 className="text-2xl font-bold font-serif mb-6">Agro E-commerce Orders ({orders.length})</h2>
-            {orders.length === 0 ? (
+            <h2 className="text-2xl font-bold font-serif mb-6">Agro E-commerce Orders ({dbOrders.length})</h2>
+            {dbOrders.length === 0 ? (
               <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো অর্ডার নেই।</CardContent></Card>
             ) : (
               <div className="space-y-3">
-                {orders.map((o) => (
+                {dbOrders.map((o) => (
                   <Card key={o.id}>
                     <CardContent className="p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -441,19 +460,19 @@ const AdminDashboard = () => {
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <p className="font-semibold">{o.id}</p>
                             <Badge className={statusColors[o.status]}>{o.status}</Badge>
-                            <Badge variant="outline">{o.paymentMethod.toUpperCase()}</Badge>
-                            <Badge variant="outline">{o.deliveryOption === "delivery" ? "🚚 Delivery" : "🏪 Pickup"}</Badge>
+                            <Badge variant="outline">{o.payment_method.toUpperCase()}</Badge>
+                            <Badge variant="outline">{o.delivery_option === "delivery" ? "🚚 Delivery" : "🏪 Pickup"}</Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground">👤 {o.customerName} • 📞 {o.phone}</p>
+                          <p className="text-sm text-muted-foreground">👤 {o.customer_name} • 📞 {o.phone}</p>
                           {o.address && <p className="text-sm text-muted-foreground">📍 {o.address}</p>}
                           <div className="mt-2 space-y-1">
-                            {o.items.map((i) => (
-                              <p key={i.product.id} className="text-sm">• {i.product.name} × {i.quantity} = ৳{(i.product.price * i.quantity).toLocaleString()}</p>
+                            {(o.order_items || []).map((i: any) => (
+                              <p key={i.id} className="text-sm">• {i.product_name} × {i.quantity} = ৳{(i.price * i.quantity).toLocaleString()}</p>
                             ))}
                           </div>
-                          <p className="text-sm font-bold text-secondary mt-2">মোট: ৳{o.totalPrice.toLocaleString()}</p>
+                          <p className="text-sm font-bold text-secondary mt-2">মোট: ৳{o.total_price.toLocaleString()}</p>
                         </div>
-                        <Select value={o.status} onValueChange={(v) => { updateOrderStatus(o.id, v as any); toast.success("Status updated"); }}>
+                        <Select value={o.status} onValueChange={(v) => { updateOrderStatusDb(o.id, v as any); }}>
                           <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="pending">Pending</SelectItem>
