@@ -156,10 +156,10 @@ const Index = () => {
             <Button asChild size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
               <Link to="/property">View Property</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
+            <Button asChild size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-semibold">
               <Link to="/resort">Resort Packages</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="border-secondary text-secondary hover:bg-secondary/10">
+            <Button asChild size="lg" className="bg-secondary/20 text-secondary border-2 border-secondary hover:bg-secondary hover:text-secondary-foreground font-semibold">
               <Link to="/agro">Shop Agro</Link>
             </Button>
           </div>
