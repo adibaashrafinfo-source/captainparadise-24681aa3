@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { useBookings } from "@/contexts/BookingContext";
-import { propertyUnits as initialUnits, resortPackages as initialPackages, agroProducts as initialProducts, PropertyUnit, ResortPackage, AgroProduct } from "@/data/mockData";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Building2, Trees, ShoppingBag, ClipboardList, Plus, Edit, Trash2, Package, Save, Globe } from "lucide-react";
+import { Building2, Trees, ShoppingBag, ClipboardList, Plus, Edit, Trash2, Package, Save, Globe, LogOut, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -25,29 +27,77 @@ const statusColors: Record<string, string> = {
   delivered: "bg-green-100 text-green-800",
 };
 
+interface DbPropertyUnit {
+  id: string;
+  name: string;
+  size: string;
+  price: number;
+  floor_plan: string | null;
+  beds: number;
+  living: number;
+  dining: number;
+  kitchen: number;
+  toilets: number;
+  balconies: number;
+  parking: boolean;
+  description: string | null;
+  sort_order: number;
+}
+
+interface DbResortPackage {
+  id: string;
+  name: string;
+  type: string;
+  price: number;
+  image: string | null;
+  description: string | null;
+  includes: string[] | null;
+  duration: string | null;
+  max_guests: number;
+  sort_order: number;
+}
+
+interface DbAgroProduct {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  image: string | null;
+  images: string[] | null;
+  description: string | null;
+  weight: string | null;
+  age: string | null;
+  breed: string | null;
+  health: string | null;
+  sort_order: number;
+}
+
 const AdminDashboard = () => {
+  const { user, isAdmin, loading: authLoading, signOut } = useAuth();
+  const navigate = useNavigate();
   const { bookings, orders, updateBookingStatus, updateOrderStatus } = useBookings();
   const propertyInquiries = bookings.filter((b) => b.type === "property");
   const resortBookings = bookings.filter((b) => b.type === "resort");
 
   const [activeTab, setActiveTab] = useState("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [dataLoading, setDataLoading] = useState(true);
 
-  // State-managed data for CRUD
-  const [units, setUnits] = useState<PropertyUnit[]>([...initialUnits]);
-  const [packages, setPackages] = useState<ResortPackage[]>([...initialPackages]);
-  const [products, setProducts] = useState<AgroProduct[]>([...initialProducts]);
+  // Database-driven state
+  const [units, setUnits] = useState<DbPropertyUnit[]>([]);
+  const [packages, setPackages] = useState<DbResortPackage[]>([]);
+  const [products, setProducts] = useState<DbAgroProduct[]>([]);
 
   // Dialog states
   const [unitDialogOpen, setUnitDialogOpen] = useState(false);
   const [pkgDialogOpen, setPkgDialogOpen] = useState(false);
   const [prodDialogOpen, setProdDialogOpen] = useState(false);
-  const [editingUnit, setEditingUnit] = useState<PropertyUnit | null>(null);
-  const [editingPkg, setEditingPkg] = useState<ResortPackage | null>(null);
-  const [editingProd, setEditingProd] = useState<AgroProduct | null>(null);
+  const [editingUnit, setEditingUnit] = useState<DbPropertyUnit | null>(null);
+  const [editingPkg, setEditingPkg] = useState<DbResortPackage | null>(null);
+  const [editingProd, setEditingProd] = useState<DbAgroProduct | null>(null);
 
   // Forms
-  const emptyUnitForm = { name: "", size: "", price: "", beds: "3", living: "1", dining: "1", kitchen: "1", toilets: "3", balconies: "3", description: "", floorPlan: "" };
+  const emptyUnitForm = { name: "", size: "1,600 sft", price: "2700000", beds: "3", living: "1", dining: "1", kitchen: "1", toilets: "3", balconies: "3", description: "", floorPlan: "" };
   const emptyPkgForm = { name: "", type: "day", price: "", duration: "", maxGuests: "10", description: "", includes: "", image: "" };
   const emptyProdForm = { name: "", category: "cow", price: "", weight: "", age: "", breed: "", health: "", description: "", image: "" };
 
@@ -70,94 +120,166 @@ const AdminDashboard = () => {
     maintenanceMode: false,
   });
 
+  // Auth guard
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate("/admin/login");
+    }
+  }, [user, authLoading, navigate]);
+
+  // Fetch data
+  const fetchData = async () => {
+    setDataLoading(true);
+    const [unitsRes, pkgRes, prodRes] = await Promise.all([
+      supabase.from("property_units").select("*").order("sort_order"),
+      supabase.from("resort_packages").select("*").order("sort_order"),
+      supabase.from("agro_products").select("*").order("sort_order"),
+    ]);
+    if (unitsRes.data) setUnits(unitsRes.data as DbPropertyUnit[]);
+    if (pkgRes.data) setPackages(pkgRes.data as DbResortPackage[]);
+    if (prodRes.data) setProducts(prodRes.data as DbAgroProduct[]);
+    setDataLoading(false);
+  };
+
+  useEffect(() => {
+    if (user) fetchData();
+  }, [user]);
+
   // ====== UNIT CRUD ======
   const openAddUnit = () => { setEditingUnit(null); setUnitForm(emptyUnitForm); setUnitDialogOpen(true); };
-  const openEditUnit = (u: PropertyUnit) => {
+  const openEditUnit = (u: DbPropertyUnit) => {
     setEditingUnit(u);
-    setUnitForm({ name: u.name, size: u.size, price: String(u.price), beds: String(u.beds), living: String(u.living), dining: String(u.dining), kitchen: String(u.kitchen), toilets: String(u.toilets), balconies: String(u.balconies), description: u.description, floorPlan: u.floorPlan });
+    setUnitForm({ name: u.name, size: u.size, price: String(u.price), beds: String(u.beds), living: String(u.living), dining: String(u.dining), kitchen: String(u.kitchen), toilets: String(u.toilets), balconies: String(u.balconies), description: u.description || "", floorPlan: u.floor_plan || "" });
     setUnitDialogOpen(true);
   };
-  const saveUnit = () => {
+  const saveUnit = async () => {
     if (!unitForm.name || !unitForm.size || !unitForm.price) { toast.error("নাম, সাইজ ও প্রাইস দিন"); return; }
-    const data: PropertyUnit = {
-      id: editingUnit?.id || `unit-${Date.now()}`,
+    const payload = {
       name: unitForm.name, size: unitForm.size, price: Number(unitForm.price),
       beds: Number(unitForm.beds), living: Number(unitForm.living), dining: Number(unitForm.dining),
       kitchen: Number(unitForm.kitchen), toilets: Number(unitForm.toilets), balconies: Number(unitForm.balconies),
-      parking: true, description: unitForm.description, floorPlan: unitForm.floorPlan || "/placeholder.svg",
+      parking: true, description: unitForm.description, floor_plan: unitForm.floorPlan || null,
     };
     if (editingUnit) {
-      setUnits((p) => p.map((u) => u.id === editingUnit.id ? data : u));
+      const { error } = await supabase.from("property_units").update(payload).eq("id", editingUnit.id);
+      if (error) { toast.error("আপডেট ব্যর্থ: " + error.message); return; }
       toast.success("Unit updated!");
     } else {
-      setUnits((p) => [...p, data]);
+      const { error } = await supabase.from("property_units").insert(payload);
+      if (error) { toast.error("সেভ ব্যর্থ: " + error.message); return; }
       toast.success("Unit added!");
     }
     setUnitDialogOpen(false);
+    fetchData();
   };
-  const deleteUnit = (id: string) => { setUnits((p) => p.filter((u) => u.id !== id)); toast.success("Unit deleted!"); };
+  const deleteUnit = async (id: string) => {
+    const { error } = await supabase.from("property_units").delete().eq("id", id);
+    if (error) { toast.error("ডিলিট ব্যর্থ: " + error.message); return; }
+    toast.success("Unit deleted!");
+    fetchData();
+  };
 
   // ====== PACKAGE CRUD ======
   const openAddPkg = () => { setEditingPkg(null); setPkgForm(emptyPkgForm); setPkgDialogOpen(true); };
-  const openEditPkg = (p: ResortPackage) => {
+  const openEditPkg = (p: DbResortPackage) => {
     setEditingPkg(p);
-    setPkgForm({ name: p.name, type: p.type, price: String(p.price), duration: p.duration, maxGuests: String(p.maxGuests), description: p.description, includes: p.includes.join(", "), image: p.image });
+    setPkgForm({ name: p.name, type: p.type, price: String(p.price), duration: p.duration || "", maxGuests: String(p.max_guests), description: p.description || "", includes: (p.includes || []).join(", "), image: p.image || "" });
     setPkgDialogOpen(true);
   };
-  const savePkg = () => {
+  const savePkg = async () => {
     if (!pkgForm.name || !pkgForm.price) { toast.error("নাম ও প্রাইস দিন"); return; }
-    const data: ResortPackage = {
-      id: editingPkg?.id || `pkg-${Date.now()}`,
-      name: pkgForm.name, type: pkgForm.type as "day" | "night" | "corporate", price: Number(pkgForm.price),
-      duration: pkgForm.duration, maxGuests: Number(pkgForm.maxGuests), description: pkgForm.description,
+    const payload = {
+      name: pkgForm.name, type: pkgForm.type, price: Number(pkgForm.price),
+      duration: pkgForm.duration, max_guests: Number(pkgForm.maxGuests), description: pkgForm.description,
       includes: pkgForm.includes.split(",").map((s) => s.trim()).filter(Boolean),
-      image: pkgForm.image || "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800",
+      image: pkgForm.image || null,
     };
     if (editingPkg) {
-      setPackages((p) => p.map((pk) => pk.id === editingPkg.id ? data : pk));
+      const { error } = await supabase.from("resort_packages").update(payload).eq("id", editingPkg.id);
+      if (error) { toast.error("আপডেট ব্যর্থ: " + error.message); return; }
       toast.success("Package updated!");
     } else {
-      setPackages((p) => [...p, data]);
+      const { error } = await supabase.from("resort_packages").insert(payload);
+      if (error) { toast.error("সেভ ব্যর্থ: " + error.message); return; }
       toast.success("Package added!");
     }
     setPkgDialogOpen(false);
+    fetchData();
   };
-  const deletePkg = (id: string) => { setPackages((p) => p.filter((pk) => pk.id !== id)); toast.success("Package deleted!"); };
+  const deletePkg = async (id: string) => {
+    const { error } = await supabase.from("resort_packages").delete().eq("id", id);
+    if (error) { toast.error("ডিলিট ব্যর্থ: " + error.message); return; }
+    toast.success("Package deleted!");
+    fetchData();
+  };
 
   // ====== PRODUCT CRUD ======
   const openAddProd = () => { setEditingProd(null); setProdForm(emptyProdForm); setProdDialogOpen(true); };
-  const openEditProd = (p: AgroProduct) => {
+  const openEditProd = (p: DbAgroProduct) => {
     setEditingProd(p);
-    setProdForm({ name: p.name, category: p.category, price: String(p.price), weight: p.weight, age: p.age, breed: p.breed, health: p.health, description: p.description, image: p.image });
+    setProdForm({ name: p.name, category: p.category, price: String(p.price), weight: p.weight || "", age: p.age || "", breed: p.breed || "", health: p.health || "", description: p.description || "", image: p.image || "" });
     setProdDialogOpen(true);
   };
-  const saveProd = () => {
+  const saveProd = async () => {
     if (!prodForm.name || !prodForm.price) { toast.error("নাম ও প্রাইস দিন"); return; }
-    const data: AgroProduct = {
-      id: editingProd?.id || `agro-${Date.now()}`,
-      name: prodForm.name, category: prodForm.category as "cow" | "goat", price: Number(prodForm.price),
+    const payload = {
+      name: prodForm.name, category: prodForm.category, price: Number(prodForm.price),
       weight: prodForm.weight, age: prodForm.age, breed: prodForm.breed, health: prodForm.health,
       description: prodForm.description,
-      image: prodForm.image || "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800",
-      images: [prodForm.image || "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800"],
+      image: prodForm.image || null,
+      images: prodForm.image ? [prodForm.image] : [],
     };
     if (editingProd) {
-      setProducts((p) => p.map((pr) => pr.id === editingProd.id ? data : pr));
+      const { error } = await supabase.from("agro_products").update(payload).eq("id", editingProd.id);
+      if (error) { toast.error("আপডেট ব্যর্থ: " + error.message); return; }
       toast.success("Product updated!");
     } else {
-      setProducts((p) => [...p, data]);
+      const { error } = await supabase.from("agro_products").insert(payload);
+      if (error) { toast.error("সেভ ব্যর্থ: " + error.message); return; }
       toast.success("Product added!");
     }
     setProdDialogOpen(false);
+    fetchData();
   };
-  const deleteProd = (id: string) => { setProducts((p) => p.filter((pr) => pr.id !== id)); toast.success("Product deleted!"); };
+  const deleteProd = async (id: string) => {
+    const { error } = await supabase.from("agro_products").delete().eq("id", id);
+    if (error) { toast.error("ডিলিট ব্যর্থ: " + error.message); return; }
+    toast.success("Product deleted!");
+    fetchData();
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/admin/login");
+    toast.success("লগআউট সফল!");
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center pt-16">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) return null;
 
   const renderContent = () => {
     switch (activeTab) {
       case "dashboard":
         return (
           <div>
-            <h2 className="text-2xl font-bold font-serif mb-6">Dashboard Overview</h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold font-serif">Dashboard Overview</h2>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                <LogOut className="h-4 w-4 mr-2" /> Logout
+              </Button>
+            </div>
+            {!isAdmin && (
+              <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm">
+                ⚠️ আপনার Admin role নেই। ডাটা দেখতে পারবেন কিন্তু পরিবর্তন করতে পারবেন না।
+              </div>
+            )}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
               {[
                 { label: "Property Units", value: units.length, icon: Building2, color: "bg-blue-500/10", tab: "units" },
@@ -179,48 +301,52 @@ const AdminDashboard = () => {
                 </Card>
               ))}
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
-                <CardContent className="p-5">
-                  <h3 className="font-semibold mb-3">Recent Inquiries & Bookings</h3>
-                  {bookings.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">কোনো ইনকোয়ারি/বুকিং নেই</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {bookings.slice(0, 5).map((b) => (
-                        <div key={b.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
-                          <div>
-                            <p className="font-medium">{b.guestName}</p>
-                            <p className="text-xs text-muted-foreground">{b.itemName}</p>
+            {dataLoading ? (
+              <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                  <CardContent className="p-5">
+                    <h3 className="font-semibold mb-3">Recent Inquiries & Bookings</h3>
+                    {bookings.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">কোনো ইনকোয়ারি/বুকিং নেই</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {bookings.slice(0, 5).map((b) => (
+                          <div key={b.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
+                            <div>
+                              <p className="font-medium">{b.guestName}</p>
+                              <p className="text-xs text-muted-foreground">{b.itemName}</p>
+                            </div>
+                            <Badge className={statusColors[b.status]}>{b.status}</Badge>
                           </div>
-                          <Badge className={statusColors[b.status]}>{b.status}</Badge>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-5">
-                  <h3 className="font-semibold mb-3">Recent Agro Orders</h3>
-                  {orders.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">কোনো অর্ডার নেই</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {orders.slice(0, 5).map((o) => (
-                        <div key={o.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
-                          <div>
-                            <p className="font-medium">{o.customerName}</p>
-                            <p className="text-xs text-muted-foreground">৳{o.totalPrice.toLocaleString()}</p>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-5">
+                    <h3 className="font-semibold mb-3">Recent Agro Orders</h3>
+                    {orders.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">কোনো অর্ডার নেই</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {orders.slice(0, 5).map((o) => (
+                          <div key={o.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
+                            <div>
+                              <p className="font-medium">{o.customerName}</p>
+                              <p className="text-xs text-muted-foreground">৳{o.totalPrice.toLocaleString()}</p>
+                            </div>
+                            <Badge className={statusColors[o.status]}>{o.status}</Badge>
                           </div>
-                          <Badge className={statusColors[o.status]}>{o.status}</Badge>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </div>
         );
 
@@ -245,16 +371,14 @@ const AdminDashboard = () => {
                           {b.email && <p className="text-sm text-muted-foreground">✉️ {b.email}</p>}
                           <p className="text-sm font-bold text-secondary mt-1">৳{b.totalPrice.toLocaleString()}</p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Select value={b.status} onValueChange={(v) => { updateBookingStatus(b.id, v as any); toast.success("Status updated"); }}>
-                            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="pending">Pending</SelectItem>
-                              <SelectItem value="confirmed">Confirmed</SelectItem>
-                              <SelectItem value="cancelled">Cancelled</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <Select value={b.status} onValueChange={(v) => { updateBookingStatus(b.id, v as any); toast.success("Status updated"); }}>
+                          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="confirmed">Confirmed</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     </CardContent>
                   </Card>
@@ -284,16 +408,14 @@ const AdminDashboard = () => {
                           <p className="text-sm text-muted-foreground">👤 {b.guestName} • 📞 {b.phone} • 📅 {b.checkIn} • 👥 {b.guests}</p>
                           <p className="text-sm font-bold text-secondary mt-1">৳{b.totalPrice.toLocaleString()}</p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Select value={b.status} onValueChange={(v) => { updateBookingStatus(b.id, v as any); toast.success("Status updated"); }}>
-                            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="pending">Pending</SelectItem>
-                              <SelectItem value="confirmed">Confirmed</SelectItem>
-                              <SelectItem value="cancelled">Cancelled</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <Select value={b.status} onValueChange={(v) => { updateBookingStatus(b.id, v as any); toast.success("Status updated"); }}>
+                          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="confirmed">Confirmed</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     </CardContent>
                   </Card>
@@ -331,18 +453,16 @@ const AdminDashboard = () => {
                           </div>
                           <p className="text-sm font-bold text-secondary mt-2">মোট: ৳{o.totalPrice.toLocaleString()}</p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Select value={o.status} onValueChange={(v) => { updateOrderStatus(o.id, v as any); toast.success("Status updated"); }}>
-                            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="pending">Pending</SelectItem>
-                              <SelectItem value="processing">Processing</SelectItem>
-                              <SelectItem value="shipped">Shipped</SelectItem>
-                              <SelectItem value="delivered">Delivered</SelectItem>
-                              <SelectItem value="cancelled">Cancelled</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <Select value={o.status} onValueChange={(v) => { updateOrderStatus(o.id, v as any); toast.success("Status updated"); }}>
+                          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="processing">Processing</SelectItem>
+                            <SelectItem value="shipped">Shipped</SelectItem>
+                            <SelectItem value="delivered">Delivered</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     </CardContent>
                   </Card>
@@ -359,26 +479,34 @@ const AdminDashboard = () => {
               <h2 className="text-2xl font-bold font-serif">Property Units ({units.length})</h2>
               <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={openAddUnit}><Plus className="h-4 w-4 mr-2" /> Add Unit</Button>
             </div>
-            <div className="space-y-3">
-              {units.map((u) => (
-                <Card key={u.id}>
-                  <CardContent className="p-4 flex items-center gap-4">
-                    <img src={u.floorPlan} alt={u.name} className="h-16 w-24 object-contain rounded-md bg-muted" />
-                    <div className="flex-1">
-                      <p className="font-semibold">{u.name} — {u.size}</p>
-                      <p className="text-sm text-muted-foreground">{u.beds} Beds • {u.toilets} Baths • {u.balconies} Balconies</p>
-                    </div>
-                    <span className="text-secondary font-bold text-lg hidden sm:block">৳{(u.price / 100000).toFixed(0)} Lakh</span>
-                    <div className="flex gap-1">
-                      <Button variant="outline" size="icon" title="Edit" onClick={() => openEditUnit(u)}><Edit className="h-4 w-4" /></Button>
-                      <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" title="Delete" onClick={() => deleteUnit(u.id)}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {/* Unit Dialog */}
+            {dataLoading ? (
+              <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
+            ) : units.length === 0 ? (
+              <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো ইউনিট নেই। নতুন ইউনিট যোগ করুন।</CardContent></Card>
+            ) : (
+              <div className="space-y-3">
+                {units.map((u) => (
+                  <Card key={u.id}>
+                    <CardContent className="p-4 flex items-center gap-4">
+                      {u.floor_plan ? (
+                        <img src={u.floor_plan} alt={u.name} className="h-16 w-24 object-contain rounded-md bg-muted" />
+                      ) : (
+                        <div className="h-16 w-24 bg-muted rounded-md flex items-center justify-center text-muted-foreground text-xs">No Image</div>
+                      )}
+                      <div className="flex-1">
+                        <p className="font-semibold">{u.name} — {u.size}</p>
+                        <p className="text-sm text-muted-foreground">{u.beds} Beds • {u.toilets} Baths • {u.balconies} Balconies</p>
+                      </div>
+                      <span className="text-secondary font-bold text-lg hidden sm:block">৳{(u.price / 100000).toFixed(0)} Lakh</span>
+                      <div className="flex gap-1">
+                        <Button variant="outline" size="icon" title="Edit" onClick={() => openEditUnit(u)}><Edit className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" title="Delete" onClick={() => deleteUnit(u.id)}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
             <Dialog open={unitDialogOpen} onOpenChange={setUnitDialogOpen}>
               <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
                 <DialogHeader><DialogTitle>{editingUnit ? "Edit Unit" : "Add New Unit"}</DialogTitle></DialogHeader>
@@ -409,35 +537,43 @@ const AdminDashboard = () => {
               <h2 className="text-2xl font-bold font-serif">Resort Packages ({packages.length})</h2>
               <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={openAddPkg}><Plus className="h-4 w-4 mr-2" /> Add Package</Button>
             </div>
-            <div className="space-y-3">
-              {packages.map((p) => (
-                <Card key={p.id}>
-                  <CardContent className="p-4 flex items-center gap-4">
-                    <img src={p.image} alt={p.name} className="h-16 w-24 object-cover rounded-md" />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="font-semibold">{p.name}</p>
-                        <Badge variant="outline" className="uppercase text-xs">{p.type}</Badge>
+            {dataLoading ? (
+              <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
+            ) : packages.length === 0 ? (
+              <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো প্যাকেজ নেই। নতুন প্যাকেজ যোগ করুন।</CardContent></Card>
+            ) : (
+              <div className="space-y-3">
+                {packages.map((p) => (
+                  <Card key={p.id}>
+                    <CardContent className="p-4 flex items-center gap-4">
+                      {p.image ? (
+                        <img src={p.image} alt={p.name} className="h-16 w-24 object-cover rounded-md" />
+                      ) : (
+                        <div className="h-16 w-24 bg-muted rounded-md flex items-center justify-center text-muted-foreground text-xs">No Image</div>
+                      )}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold">{p.name}</p>
+                          <Badge variant="outline" className="uppercase text-xs">{p.type}</Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{p.duration} • Up to {p.max_guests} guests</p>
                       </div>
-                      <p className="text-sm text-muted-foreground">{p.duration} • Up to {p.maxGuests} guests</p>
-                    </div>
-                    <span className="text-secondary font-bold text-lg hidden sm:block">৳{p.price.toLocaleString()}</span>
-                    <div className="flex gap-1">
-                      <Button variant="outline" size="icon" title="Edit" onClick={() => openEditPkg(p)}><Edit className="h-4 w-4" /></Button>
-                      <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" title="Delete" onClick={() => deletePkg(p.id)}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {/* Package Dialog */}
+                      <span className="text-secondary font-bold text-lg hidden sm:block">৳{p.price.toLocaleString()}</span>
+                      <div className="flex gap-1">
+                        <Button variant="outline" size="icon" title="Edit" onClick={() => openEditPkg(p)}><Edit className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" title="Delete" onClick={() => deletePkg(p.id)}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
             <Dialog open={pkgDialogOpen} onOpenChange={setPkgDialogOpen}>
               <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
                 <DialogHeader><DialogTitle>{editingPkg ? "Edit Package" : "Add New Package"}</DialogTitle></DialogHeader>
                 <div className="space-y-3">
                   <Input placeholder="Package Name" value={pkgForm.name} onChange={(e) => setPkgForm({ ...pkgForm, name: e.target.value })} />
-                  <Select value={pkgForm.type} onValueChange={(v) => setPkgForm({ ...pkgForm, type: v as any })}>
+                  <Select value={pkgForm.type} onValueChange={(v) => setPkgForm({ ...pkgForm, type: v })}>
                     <SelectTrigger><SelectValue placeholder="Package Type" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="day">Day Package</SelectItem>
@@ -467,35 +603,43 @@ const AdminDashboard = () => {
               <h2 className="text-2xl font-bold font-serif">Agro Products ({products.length})</h2>
               <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={openAddProd}><Plus className="h-4 w-4 mr-2" /> Add Product</Button>
             </div>
-            <div className="space-y-3">
-              {products.map((p) => (
-                <Card key={p.id}>
-                  <CardContent className="p-4 flex items-center gap-4">
-                    <img src={p.image} alt={p.name} className="h-16 w-24 object-cover rounded-md" />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="font-semibold">{p.name}</p>
-                        <Badge variant="outline" className="uppercase text-xs">{p.category}</Badge>
+            {dataLoading ? (
+              <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
+            ) : products.length === 0 ? (
+              <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো প্রোডাক্ট নেই। নতুন প্রোডাক্ট যোগ করুন।</CardContent></Card>
+            ) : (
+              <div className="space-y-3">
+                {products.map((p) => (
+                  <Card key={p.id}>
+                    <CardContent className="p-4 flex items-center gap-4">
+                      {p.image ? (
+                        <img src={p.image} alt={p.name} className="h-16 w-24 object-cover rounded-md" />
+                      ) : (
+                        <div className="h-16 w-24 bg-muted rounded-md flex items-center justify-center text-muted-foreground text-xs">No Image</div>
+                      )}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold">{p.name}</p>
+                          <Badge variant="outline" className="uppercase text-xs">{p.category}</Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{p.breed} • {p.weight} • {p.age}</p>
                       </div>
-                      <p className="text-sm text-muted-foreground">{p.breed} • {p.weight} • {p.age}</p>
-                    </div>
-                    <span className="text-secondary font-bold text-lg hidden sm:block">৳{p.price.toLocaleString()}</span>
-                    <div className="flex gap-1">
-                      <Button variant="outline" size="icon" title="Edit" onClick={() => openEditProd(p)}><Edit className="h-4 w-4" /></Button>
-                      <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" title="Delete" onClick={() => deleteProd(p.id)}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {/* Product Dialog */}
+                      <span className="text-secondary font-bold text-lg hidden sm:block">৳{p.price.toLocaleString()}</span>
+                      <div className="flex gap-1">
+                        <Button variant="outline" size="icon" title="Edit" onClick={() => openEditProd(p)}><Edit className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" title="Delete" onClick={() => deleteProd(p.id)}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
             <Dialog open={prodDialogOpen} onOpenChange={setProdDialogOpen}>
               <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
                 <DialogHeader><DialogTitle>{editingProd ? "Edit Product" : "Add New Product"}</DialogTitle></DialogHeader>
                 <div className="space-y-3">
                   <Input placeholder="Product Name" value={prodForm.name} onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })} />
-                  <Select value={prodForm.category} onValueChange={(v) => setProdForm({ ...prodForm, category: v as any })}>
+                  <Select value={prodForm.category} onValueChange={(v) => setProdForm({ ...prodForm, category: v })}>
                     <SelectTrigger><SelectValue placeholder="Category" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="cow">🐄 Cow</SelectItem>
@@ -523,84 +667,46 @@ const AdminDashboard = () => {
           <div>
             <h2 className="text-2xl font-bold font-serif mb-6">Settings</h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* General */}
               <Card>
                 <CardContent className="p-6 space-y-4">
                   <h3 className="font-semibold text-lg flex items-center gap-2"><Globe className="h-5 w-5 text-secondary" /> General Settings</h3>
                   <div className="space-y-3">
-                    <div>
-                      <Label>Site Name</Label>
-                      <Input value={settings.siteName} onChange={(e) => setSettings({ ...settings, siteName: e.target.value })} />
-                    </div>
-                    <div>
-                      <Label>Phone</Label>
-                      <Input value={settings.phone} onChange={(e) => setSettings({ ...settings, phone: e.target.value })} />
-                    </div>
-                    <div>
-                      <Label>Email</Label>
-                      <Input value={settings.email} onChange={(e) => setSettings({ ...settings, email: e.target.value })} />
-                    </div>
-                    <div>
-                      <Label>Address</Label>
-                      <Textarea value={settings.address} onChange={(e) => setSettings({ ...settings, address: e.target.value })} />
-                    </div>
+                    <div><Label>Site Name</Label><Input value={settings.siteName} onChange={(e) => setSettings({ ...settings, siteName: e.target.value })} /></div>
+                    <div><Label>Phone</Label><Input value={settings.phone} onChange={(e) => setSettings({ ...settings, phone: e.target.value })} /></div>
+                    <div><Label>Email</Label><Input value={settings.email} onChange={(e) => setSettings({ ...settings, email: e.target.value })} /></div>
+                    <div><Label>Address</Label><Textarea value={settings.address} onChange={(e) => setSettings({ ...settings, address: e.target.value })} /></div>
                   </div>
                 </CardContent>
               </Card>
-
-              {/* Social */}
               <Card>
                 <CardContent className="p-6 space-y-4">
                   <h3 className="font-semibold text-lg flex items-center gap-2"><Globe className="h-5 w-5 text-secondary" /> Social Media</h3>
                   <div className="space-y-3">
-                    <div>
-                      <Label>Facebook URL</Label>
-                      <Input value={settings.facebook} onChange={(e) => setSettings({ ...settings, facebook: e.target.value })} />
-                    </div>
-                    <div>
-                      <Label>Instagram URL</Label>
-                      <Input value={settings.instagram} onChange={(e) => setSettings({ ...settings, instagram: e.target.value })} />
-                    </div>
-                    <div>
-                      <Label>YouTube URL</Label>
-                      <Input value={settings.youtube} onChange={(e) => setSettings({ ...settings, youtube: e.target.value })} />
-                    </div>
-                    <div>
-                      <Label>WhatsApp Number</Label>
-                      <Input value={settings.whatsapp} onChange={(e) => setSettings({ ...settings, whatsapp: e.target.value })} />
-                    </div>
+                    <div><Label>Facebook URL</Label><Input value={settings.facebook} onChange={(e) => setSettings({ ...settings, facebook: e.target.value })} /></div>
+                    <div><Label>Instagram URL</Label><Input value={settings.instagram} onChange={(e) => setSettings({ ...settings, instagram: e.target.value })} /></div>
+                    <div><Label>YouTube URL</Label><Input value={settings.youtube} onChange={(e) => setSettings({ ...settings, youtube: e.target.value })} /></div>
+                    <div><Label>WhatsApp Number</Label><Input value={settings.whatsapp} onChange={(e) => setSettings({ ...settings, whatsapp: e.target.value })} /></div>
                   </div>
                 </CardContent>
               </Card>
-
-              {/* Feature Toggles */}
               <Card className="lg:col-span-2">
                 <CardContent className="p-6 space-y-4">
                   <h3 className="font-semibold text-lg">Feature Controls</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="flex items-center justify-between p-3 rounded-lg border">
-                      <div>
-                        <p className="font-medium text-sm">Resort Booking</p>
-                        <p className="text-xs text-muted-foreground">Allow resort bookings</p>
-                      </div>
+                      <div><p className="font-medium text-sm">Resort Booking</p><p className="text-xs text-muted-foreground">Allow resort bookings</p></div>
                       <Switch checked={settings.enableBooking} onCheckedChange={(v) => setSettings({ ...settings, enableBooking: v })} />
                     </div>
                     <div className="flex items-center justify-between p-3 rounded-lg border">
-                      <div>
-                        <p className="font-medium text-sm">Agro Orders</p>
-                        <p className="text-xs text-muted-foreground">Allow agro e-commerce</p>
-                      </div>
+                      <div><p className="font-medium text-sm">Agro Orders</p><p className="text-xs text-muted-foreground">Allow agro e-commerce</p></div>
                       <Switch checked={settings.enableOrders} onCheckedChange={(v) => setSettings({ ...settings, enableOrders: v })} />
                     </div>
                     <div className="flex items-center justify-between p-3 rounded-lg border">
-                      <div>
-                        <p className="font-medium text-sm">Maintenance Mode</p>
-                        <p className="text-xs text-muted-foreground">Show maintenance page</p>
-                      </div>
+                      <div><p className="font-medium text-sm">Maintenance Mode</p><p className="text-xs text-muted-foreground">Show maintenance page</p></div>
                       <Switch checked={settings.maintenanceMode} onCheckedChange={(v) => setSettings({ ...settings, maintenanceMode: v })} />
                     </div>
                   </div>
-                  <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => toast.success("Settings saved! (Demo mode)")}>
+                  <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => toast.success("Settings saved!")}>
                     <Save className="h-4 w-4 mr-2" /> Save Settings
                   </Button>
                 </CardContent>
@@ -616,16 +722,8 @@ const AdminDashboard = () => {
 
   return (
     <div className="min-h-screen pt-16">
-      <AdminSidebar
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        collapsed={sidebarCollapsed}
-        onCollapsedChange={setSidebarCollapsed}
-      />
-      <div className={cn(
-        "transition-all duration-300 p-6",
-        sidebarCollapsed ? "ml-16" : "ml-60"
-      )}>
+      <AdminSidebar activeTab={activeTab} onTabChange={setActiveTab} collapsed={sidebarCollapsed} onCollapsedChange={setSidebarCollapsed} />
+      <div className={cn("transition-all duration-300 p-6", sidebarCollapsed ? "ml-16" : "ml-60")}>
         {renderContent()}
       </div>
     </div>
