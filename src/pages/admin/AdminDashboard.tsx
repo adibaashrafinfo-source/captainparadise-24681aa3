@@ -259,6 +259,20 @@ const AdminDashboard = () => {
     toast.success("লগআউট সফল!");
   };
 
+  const updateBookingStatusDb = async (id: string, status: string) => {
+    const { error } = await supabase.from("bookings").update({ status }).eq("id", id);
+    if (error) { toast.error("স্ট্যাটাস আপডেট ব্যর্থ"); return; }
+    setDbBookings((prev) => prev.map((b: any) => b.id === id ? { ...b, status } : b));
+    toast.success("Status updated");
+  };
+
+  const updateOrderStatusDb = async (id: string, status: string) => {
+    const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+    if (error) { toast.error("স্ট্যাটাস আপডেট ব্যর্থ"); return; }
+    setDbOrders((prev) => prev.map((o: any) => o.id === id ? { ...o, status } : o));
+    toast.success("Status updated");
+  };
+
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center pt-16">
