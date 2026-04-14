@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { useBookings } from "@/contexts/BookingContext";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,9 +75,6 @@ interface DbAgroProduct {
 const AdminDashboard = () => {
   const { user, isAdmin, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
-  const { bookings, orders, updateBookingStatus, updateOrderStatus } = useBookings();
-  const propertyInquiries = bookings.filter((b) => b.type === "property");
-  const resortBookings = bookings.filter((b) => b.type === "resort");
 
   const [activeTab, setActiveTab] = useState("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -87,6 +84,10 @@ const AdminDashboard = () => {
   const [units, setUnits] = useState<DbPropertyUnit[]>([]);
   const [packages, setPackages] = useState<DbResortPackage[]>([]);
   const [products, setProducts] = useState<DbAgroProduct[]>([]);
+  const [dbOrders, setDbOrders] = useState<any[]>([]);
+  const [dbBookings, setDbBookings] = useState<any[]>([]);
+  const propertyInquiries = dbBookings.filter((b: any) => b.type === "property");
+  const resortBookings = dbBookings.filter((b: any) => b.type === "resort");
 
   // Dialog states
   const [unitDialogOpen, setUnitDialogOpen] = useState(false);
@@ -130,14 +131,18 @@ const AdminDashboard = () => {
   // Fetch data
   const fetchData = async () => {
     setDataLoading(true);
-    const [unitsRes, pkgRes, prodRes] = await Promise.all([
+    const [unitsRes, pkgRes, prodRes, ordersRes, bookingsRes] = await Promise.all([
       supabase.from("property_units").select("*").order("sort_order"),
       supabase.from("resort_packages").select("*").order("sort_order"),
       supabase.from("agro_products").select("*").order("sort_order"),
+      supabase.from("orders").select("*, order_items(*)").order("created_at", { ascending: false }),
+      supabase.from("bookings").select("*").order("created_at", { ascending: false }),
     ]);
     if (unitsRes.data) setUnits(unitsRes.data as DbPropertyUnit[]);
     if (pkgRes.data) setPackages(pkgRes.data as DbResortPackage[]);
     if (prodRes.data) setProducts(prodRes.data as DbAgroProduct[]);
+    if (ordersRes.data) setDbOrders(ordersRes.data);
+    if (bookingsRes.data) setDbBookings(bookingsRes.data);
     setDataLoading(false);
   };
 
