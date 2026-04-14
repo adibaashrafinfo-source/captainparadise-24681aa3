@@ -14,16 +14,353 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      agro_products: {
+        Row: {
+          age: string | null
+          breed: string | null
+          category: string
+          created_at: string
+          description: string | null
+          health: string | null
+          id: string
+          image: string | null
+          images: string[] | null
+          name: string
+          price: number
+          sort_order: number
+          updated_at: string
+          weight: string | null
+        }
+        Insert: {
+          age?: string | null
+          breed?: string | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          health?: string | null
+          id?: string
+          image?: string | null
+          images?: string[] | null
+          name: string
+          price: number
+          sort_order?: number
+          updated_at?: string
+          weight?: string | null
+        }
+        Update: {
+          age?: string | null
+          breed?: string | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          health?: string | null
+          id?: string
+          image?: string | null
+          images?: string[] | null
+          name?: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+          weight?: string | null
+        }
+        Relationships: []
+      }
+      bookings: {
+        Row: {
+          check_in: string | null
+          check_out: string | null
+          created_at: string
+          email: string | null
+          guest_name: string
+          guests: number
+          id: string
+          item_id: string | null
+          item_name: string
+          phone: string
+          status: string
+          total_price: number
+          type: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string
+          email?: string | null
+          guest_name: string
+          guests?: number
+          id?: string
+          item_id?: string | null
+          item_name: string
+          phone: string
+          status?: string
+          total_price?: number
+          type: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string
+          email?: string | null
+          guest_name?: string
+          guests?: number
+          id?: string
+          item_id?: string | null
+          item_name?: string
+          phone?: string
+          status?: string
+          total_price?: number
+          type?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          price: number
+          product_id: string | null
+          product_name: string
+          quantity: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          price: number
+          product_id?: string | null
+          product_name: string
+          quantity?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          price?: number
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          address: string | null
+          created_at: string
+          customer_name: string
+          delivery_option: string
+          id: string
+          payment_method: string
+          phone: string
+          status: string
+          total_price: number
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          customer_name: string
+          delivery_option?: string
+          id?: string
+          payment_method?: string
+          phone: string
+          status?: string
+          total_price?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          customer_name?: string
+          delivery_option?: string
+          id?: string
+          payment_method?: string
+          phone?: string
+          status?: string
+          total_price?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      property_units: {
+        Row: {
+          balconies: number
+          beds: number
+          created_at: string
+          description: string | null
+          dining: number
+          floor_plan: string | null
+          id: string
+          kitchen: number
+          living: number
+          name: string
+          parking: boolean
+          price: number
+          size: string
+          sort_order: number
+          toilets: number
+          updated_at: string
+        }
+        Insert: {
+          balconies?: number
+          beds?: number
+          created_at?: string
+          description?: string | null
+          dining?: number
+          floor_plan?: string | null
+          id?: string
+          kitchen?: number
+          living?: number
+          name: string
+          parking?: boolean
+          price?: number
+          size?: string
+          sort_order?: number
+          toilets?: number
+          updated_at?: string
+        }
+        Update: {
+          balconies?: number
+          beds?: number
+          created_at?: string
+          description?: string | null
+          dining?: number
+          floor_plan?: string | null
+          id?: string
+          kitchen?: number
+          living?: number
+          name?: string
+          parking?: boolean
+          price?: number
+          size?: string
+          sort_order?: number
+          toilets?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      resort_packages: {
+        Row: {
+          created_at: string
+          description: string | null
+          duration: string | null
+          id: string
+          image: string | null
+          includes: string[] | null
+          max_guests: number
+          name: string
+          price: number
+          sort_order: number
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          image?: string | null
+          includes?: string[] | null
+          max_guests?: number
+          name: string
+          price: number
+          sort_order?: number
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          image?: string | null
+          includes?: string[] | null
+          max_guests?: number
+          name?: string
+          price?: number
+          sort_order?: number
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +487,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
