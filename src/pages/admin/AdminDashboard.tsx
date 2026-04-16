@@ -150,7 +150,7 @@ const AdminDashboard = () => {
   // Fetch data
   const fetchData = async () => {
     setDataLoading(true);
-    const [unitsRes, pkgRes, prodRes, ordersRes, bookingsRes, blogRes, jobRes, appRes, contactRes] = await Promise.all([
+    const [unitsRes, pkgRes, prodRes, ordersRes, bookingsRes, blogRes, jobRes, appRes, contactRes, plotsRes] = await Promise.all([
       supabase.from("property_units").select("*").order("sort_order"),
       supabase.from("resort_packages").select("*").order("sort_order"),
       supabase.from("agro_products").select("*").order("sort_order"),
@@ -160,6 +160,7 @@ const AdminDashboard = () => {
       supabase.from("job_listings").select("*").order("created_at", { ascending: false }),
       supabase.from("job_applications").select("*").order("created_at", { ascending: false }),
       supabase.from("contact_inquiries").select("*").order("created_at", { ascending: false }),
+      supabase.from("plots").select("*").order("sort_order"),
     ]);
     if (unitsRes.data) setUnits(unitsRes.data as DbPropertyUnit[]);
     if (pkgRes.data) setPackages(pkgRes.data as DbResortPackage[]);
@@ -170,6 +171,7 @@ const AdminDashboard = () => {
     if (jobRes.data) setJobListings(jobRes.data);
     if (appRes.data) setJobApplications(appRes.data);
     if (contactRes.data) setContactInquiries(contactRes.data);
+    if (plotsRes.data) setPlots(plotsRes.data);
     setDataLoading(false);
   };
 
