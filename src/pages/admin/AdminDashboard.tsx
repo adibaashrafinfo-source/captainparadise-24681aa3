@@ -90,18 +90,23 @@ const AdminDashboard = () => {
   const [jobListings, setJobListings] = useState<any[]>([]);
   const [jobApplications, setJobApplications] = useState<any[]>([]);
   const [contactInquiries, setContactInquiries] = useState<any[]>([]);
+  const [plots, setPlots] = useState<any[]>([]);
   const propertyInquiries = dbBookings.filter((b: any) => b.type === "property");
   const resortBookings = dbBookings.filter((b: any) => b.type === "resort");
 
-  // Blog/Job dialog states
+  // Blog/Job/Plot dialog states
   const [blogDialogOpen, setBlogDialogOpen] = useState(false);
   const [jobDialogOpen, setJobDialogOpen] = useState(false);
+  const [plotDialogOpen, setPlotDialogOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<any>(null);
   const [editingJob, setEditingJob] = useState<any>(null);
+  const [editingPlot, setEditingPlot] = useState<any>(null);
   const emptyBlogForm = { title: "", slug: "", content: "", image: "", author: "Captain Group", published: false };
   const emptyJobForm = { title: "", department: "General", description: "", requirements: "", status: "active" };
+  const emptyPlotForm = { plot_number: "", size_katha: "3", price_per_katha: "0", status: "available", type: "ongoing", location: "", image: "", description: "", features: "" };
   const [blogForm, setBlogForm] = useState(emptyBlogForm);
   const [jobForm, setJobForm] = useState(emptyJobForm);
+  const [plotForm, setPlotForm] = useState(emptyPlotForm);
 
   // Dialog states
   const [unitDialogOpen, setUnitDialogOpen] = useState(false);
@@ -145,7 +150,7 @@ const AdminDashboard = () => {
   // Fetch data
   const fetchData = async () => {
     setDataLoading(true);
-    const [unitsRes, pkgRes, prodRes, ordersRes, bookingsRes, blogRes, jobRes, appRes, contactRes] = await Promise.all([
+    const [unitsRes, pkgRes, prodRes, ordersRes, bookingsRes, blogRes, jobRes, appRes, contactRes, plotsRes] = await Promise.all([
       supabase.from("property_units").select("*").order("sort_order"),
       supabase.from("resort_packages").select("*").order("sort_order"),
       supabase.from("agro_products").select("*").order("sort_order"),
@@ -155,6 +160,7 @@ const AdminDashboard = () => {
       supabase.from("job_listings").select("*").order("created_at", { ascending: false }),
       supabase.from("job_applications").select("*").order("created_at", { ascending: false }),
       supabase.from("contact_inquiries").select("*").order("created_at", { ascending: false }),
+      supabase.from("plots").select("*").order("sort_order"),
     ]);
     if (unitsRes.data) setUnits(unitsRes.data as DbPropertyUnit[]);
     if (pkgRes.data) setPackages(pkgRes.data as DbResortPackage[]);
@@ -165,6 +171,7 @@ const AdminDashboard = () => {
     if (jobRes.data) setJobListings(jobRes.data);
     if (appRes.data) setJobApplications(appRes.data);
     if (contactRes.data) setContactInquiries(contactRes.data);
+    if (plotsRes.data) setPlots(plotsRes.data);
     setDataLoading(false);
   };
 
@@ -859,6 +866,114 @@ const AdminDashboard = () => {
                     }
                     setJobDialogOpen(false); fetchData();
                   }}><Save className="h-4 w-4 mr-2" /> {editingJob ? "Update" : "Save"}</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        );
+
+      case "plots":
+        return (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold font-serif">Plots ({plots.length})</h2>
+              <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => { setEditingPlot(null); setPlotForm(emptyPlotForm); setPlotDialogOpen(true); }}>
+                <Plus className="h-4 w-4 mr-2" /> Add Plot
+              </Button>
+            </div>
+            {plots.length === 0 ? (
+              <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো প্লট নেই। নতুন প্লট যোগ করুন।</CardContent></Card>
+            ) : (
+              <div className="space-y-3">
+                {plots.map((p: any) => (
+                  <Card key={p.id}>
+                    <CardContent className="p-4 flex items-center gap-4">
+                      {p.image ? (
+                        <img src={p.image} alt={`Plot ${p.plot_number}`} className="h-16 w-24 object-cover rounded-md" />
+                      ) : (
+                        <div className="h-16 w-24 bg-muted rounded-md flex items-center justify-center text-muted-foreground text-xs">No Image</div>
+                      )}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold">Plot {p.plot_number}</p>
+                          <Badge variant={p.status === "available" ? "default" : p.status === "sold" ? "destructive" : "secondary"}>{p.status}</Badge>
+                          <Badge variant="outline" className="text-xs uppercase">{p.type}</Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{p.size_katha} কাঠা • ৳{Number(p.price_per_katha).toLocaleString()}/কাঠা{p.location ? ` • ${p.location}` : ""}</p>
+                      </div>
+                      <span className="text-secondary font-bold text-lg hidden sm:block">৳{Number(p.total_price).toLocaleString()}</span>
+                      <div className="flex gap-1">
+                        <Button variant="outline" size="icon" title="Edit" onClick={() => {
+                          setEditingPlot(p);
+                          setPlotForm({
+                            plot_number: p.plot_number, size_katha: String(p.size_katha), price_per_katha: String(p.price_per_katha),
+                            status: p.status, type: p.type, location: p.location || "", image: p.image || "",
+                            description: p.description || "", features: (p.features || []).join(", "),
+                          });
+                          setPlotDialogOpen(true);
+                        }}><Edit className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="icon" className="text-destructive hover:text-destructive" title="Delete" onClick={async () => {
+                          const { error } = await supabase.from("plots").delete().eq("id", p.id);
+                          if (error) { toast.error("ডিলিট ব্যর্থ"); return; }
+                          toast.success("Plot deleted!"); fetchData();
+                        }}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+            <Dialog open={plotDialogOpen} onOpenChange={setPlotDialogOpen}>
+              <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+                <DialogHeader><DialogTitle>{editingPlot ? "Edit Plot" : "Add New Plot"}</DialogTitle></DialogHeader>
+                <div className="space-y-3">
+                  <Input placeholder="Plot Number (e.g. A-101)" value={plotForm.plot_number} onChange={(e) => setPlotForm({ ...plotForm, plot_number: e.target.value })} />
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input placeholder="Size (কাঠা)" type="number" value={plotForm.size_katha} onChange={(e) => setPlotForm({ ...plotForm, size_katha: e.target.value })} />
+                    <Input placeholder="Price per কাঠা (৳)" type="number" value={plotForm.price_per_katha} onChange={(e) => setPlotForm({ ...plotForm, price_per_katha: e.target.value })} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Select value={plotForm.status} onValueChange={(v) => setPlotForm({ ...plotForm, status: v })}>
+                      <SelectTrigger><SelectValue placeholder="Status" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="available">Available</SelectItem>
+                        <SelectItem value="reserved">Reserved</SelectItem>
+                        <SelectItem value="sold">Sold</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Select value={plotForm.type} onValueChange={(v) => setPlotForm({ ...plotForm, type: v })}>
+                      <SelectTrigger><SelectValue placeholder="Type" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ongoing">Ongoing</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Input placeholder="Location" value={plotForm.location} onChange={(e) => setPlotForm({ ...plotForm, location: e.target.value })} />
+                  <Textarea placeholder="Description" value={plotForm.description} onChange={(e) => setPlotForm({ ...plotForm, description: e.target.value })} />
+                  <Input placeholder="Features (comma-separated)" value={plotForm.features} onChange={(e) => setPlotForm({ ...plotForm, features: e.target.value })} />
+                  <ImageUpload value={plotForm.image} onChange={(url) => setPlotForm({ ...plotForm, image: url })} folder="plots" />
+                  <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={async () => {
+                    if (!plotForm.plot_number || !plotForm.size_katha) { toast.error("Plot number ও size দিন"); return; }
+                    const payload = {
+                      plot_number: plotForm.plot_number, size_katha: Number(plotForm.size_katha), price_per_katha: Number(plotForm.price_per_katha),
+                      status: plotForm.status, type: plotForm.type, location: plotForm.location || null,
+                      image: plotForm.image || null, description: plotForm.description || null,
+                      features: plotForm.features.split(",").map((s) => s.trim()).filter(Boolean),
+                    };
+                    if (editingPlot) {
+                      const { error } = await supabase.from("plots").update(payload).eq("id", editingPlot.id);
+                      if (error) { toast.error("আপডেট ব্যর্থ: " + error.message); return; }
+                      toast.success("Plot updated!");
+                    } else {
+                      const { error } = await supabase.from("plots").insert(payload);
+                      if (error) { toast.error("সেভ ব্যর্থ: " + error.message); return; }
+                      toast.success("Plot added!");
+                    }
+                    setPlotDialogOpen(false); fetchData();
+                  }}>
+                    <Save className="h-4 w-4 mr-2" /> {editingPlot ? "Update Plot" : "Save Plot"}
+                  </Button>
                 </div>
               </DialogContent>
             </Dialog>
