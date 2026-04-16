@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Building2, Trees, ShoppingBag, ClipboardList, Plus, Edit, Trash2, Package, Save, Globe, LogOut, Loader2 } from "lucide-react";
+import { Building2, Trees, ShoppingBag, ClipboardList, Plus, Edit, Trash2, Package, Save, Globe, LogOut, Loader2, Briefcase, Mail, Eye, EyeOff } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -86,8 +86,22 @@ const AdminDashboard = () => {
   const [products, setProducts] = useState<DbAgroProduct[]>([]);
   const [dbOrders, setDbOrders] = useState<any[]>([]);
   const [dbBookings, setDbBookings] = useState<any[]>([]);
+  const [blogPosts, setBlogPosts] = useState<any[]>([]);
+  const [jobListings, setJobListings] = useState<any[]>([]);
+  const [jobApplications, setJobApplications] = useState<any[]>([]);
+  const [contactInquiries, setContactInquiries] = useState<any[]>([]);
   const propertyInquiries = dbBookings.filter((b: any) => b.type === "property");
   const resortBookings = dbBookings.filter((b: any) => b.type === "resort");
+
+  // Blog/Job dialog states
+  const [blogDialogOpen, setBlogDialogOpen] = useState(false);
+  const [jobDialogOpen, setJobDialogOpen] = useState(false);
+  const [editingBlog, setEditingBlog] = useState<any>(null);
+  const [editingJob, setEditingJob] = useState<any>(null);
+  const emptyBlogForm = { title: "", slug: "", content: "", image: "", author: "Captain Group", published: false };
+  const emptyJobForm = { title: "", department: "General", description: "", requirements: "", status: "active" };
+  const [blogForm, setBlogForm] = useState(emptyBlogForm);
+  const [jobForm, setJobForm] = useState(emptyJobForm);
 
   // Dialog states
   const [unitDialogOpen, setUnitDialogOpen] = useState(false);
@@ -131,18 +145,26 @@ const AdminDashboard = () => {
   // Fetch data
   const fetchData = async () => {
     setDataLoading(true);
-    const [unitsRes, pkgRes, prodRes, ordersRes, bookingsRes] = await Promise.all([
+    const [unitsRes, pkgRes, prodRes, ordersRes, bookingsRes, blogRes, jobRes, appRes, contactRes] = await Promise.all([
       supabase.from("property_units").select("*").order("sort_order"),
       supabase.from("resort_packages").select("*").order("sort_order"),
       supabase.from("agro_products").select("*").order("sort_order"),
       supabase.from("orders").select("*, order_items(*)").order("created_at", { ascending: false }),
       supabase.from("bookings").select("*").order("created_at", { ascending: false }),
+      supabase.from("blog_posts").select("*").order("created_at", { ascending: false }),
+      supabase.from("job_listings").select("*").order("created_at", { ascending: false }),
+      supabase.from("job_applications").select("*").order("created_at", { ascending: false }),
+      supabase.from("contact_inquiries").select("*").order("created_at", { ascending: false }),
     ]);
     if (unitsRes.data) setUnits(unitsRes.data as DbPropertyUnit[]);
     if (pkgRes.data) setPackages(pkgRes.data as DbResortPackage[]);
     if (prodRes.data) setProducts(prodRes.data as DbAgroProduct[]);
     if (ordersRes.data) setDbOrders(ordersRes.data);
     if (bookingsRes.data) setDbBookings(bookingsRes.data);
+    if (blogRes.data) setBlogPosts(blogRes.data);
+    if (jobRes.data) setJobListings(jobRes.data);
+    if (appRes.data) setJobApplications(appRes.data);
+    if (contactRes.data) setContactInquiries(contactRes.data);
     setDataLoading(false);
   };
 
