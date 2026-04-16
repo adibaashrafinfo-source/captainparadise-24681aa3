@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import {
   Building2, Trees, ShoppingBag, ClipboardList, Package, LayoutDashboard,
-  ChevronLeft, ChevronRight, Settings, Users
+  ChevronLeft, ChevronRight, Settings, Users, Globe, Briefcase, Mail
 } from "lucide-react";
 import captainLogo from "@/assets/captain-logo.png";
 
@@ -20,6 +20,9 @@ const menuItems = [
   { id: "units", label: "Manage Property", icon: Building2 },
   { id: "packages", label: "Manage Resort", icon: Trees },
   { id: "products", label: "Manage Agro", icon: ShoppingBag },
+  { id: "blog", label: "Blog Posts", icon: Globe },
+  { id: "careers", label: "Job Listings", icon: Briefcase },
+  { id: "contact-inquiries", label: "Contact Inquiries", icon: Mail },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
