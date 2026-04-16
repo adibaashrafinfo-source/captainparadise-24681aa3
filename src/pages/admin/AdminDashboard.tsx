@@ -703,6 +703,198 @@ const AdminDashboard = () => {
           </div>
         );
 
+      case "blog":
+        return (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold font-serif">Blog Posts</h2>
+              <Button onClick={() => { setEditingBlog(null); setBlogForm(emptyBlogForm); setBlogDialogOpen(true); }} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                <Plus className="h-4 w-4 mr-2" /> Add Post
+              </Button>
+            </div>
+            {blogPosts.length === 0 ? <p className="text-muted-foreground">No blog posts yet.</p> : (
+              <div className="space-y-3">
+                {blogPosts.map((post: any) => (
+                  <Card key={post.id}>
+                    <CardContent className="p-4 flex items-center justify-between">
+                      <div>
+                        <h3 className="font-semibold">{post.title}</h3>
+                        <p className="text-sm text-muted-foreground">/{post.slug} · {post.author} · {new Date(post.created_at).toLocaleDateString()}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={post.published ? "default" : "secondary"}>{post.published ? "Published" : "Draft"}</Badge>
+                        <Button size="icon" variant="ghost" onClick={() => {
+                          setEditingBlog(post);
+                          setBlogForm({ title: post.title, slug: post.slug, content: post.content || "", image: post.image || "", author: post.author, published: post.published });
+                          setBlogDialogOpen(true);
+                        }}><Edit className="h-4 w-4" /></Button>
+                        <Button size="icon" variant="ghost" className="text-destructive" onClick={async () => {
+                          await supabase.from("blog_posts").delete().eq("id", post.id);
+                          toast.success("Post deleted"); fetchData();
+                        }}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+            <Dialog open={blogDialogOpen} onOpenChange={setBlogDialogOpen}>
+              <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+                <DialogHeader><DialogTitle>{editingBlog ? "Edit Post" : "Add Post"}</DialogTitle></DialogHeader>
+                <div className="space-y-3">
+                  <div><Label>Title</Label><Input value={blogForm.title} onChange={(e) => {
+                    const title = e.target.value;
+                    setBlogForm({ ...blogForm, title, slug: editingBlog ? blogForm.slug : title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") });
+                  }} /></div>
+                  <div><Label>Slug</Label><Input value={blogForm.slug} onChange={(e) => setBlogForm({ ...blogForm, slug: e.target.value })} /></div>
+                  <div><Label>Author</Label><Input value={blogForm.author} onChange={(e) => setBlogForm({ ...blogForm, author: e.target.value })} /></div>
+                  <div><Label>Content</Label><Textarea rows={6} value={blogForm.content} onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })} /></div>
+                  <ImageUpload value={blogForm.image} onChange={(url) => setBlogForm({ ...blogForm, image: url })} folder="blog" />
+                  <div className="flex items-center gap-2">
+                    <Switch checked={blogForm.published} onCheckedChange={(v) => setBlogForm({ ...blogForm, published: v })} />
+                    <Label>{blogForm.published ? "Published" : "Draft"}</Label>
+                  </div>
+                  <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={async () => {
+                    if (!blogForm.title || !blogForm.slug) { toast.error("Title and slug required"); return; }
+                    const payload = { title: blogForm.title, slug: blogForm.slug, content: blogForm.content, image: blogForm.image || null, author: blogForm.author, published: blogForm.published };
+                    if (editingBlog) {
+                      const { error } = await supabase.from("blog_posts").update(payload).eq("id", editingBlog.id);
+                      if (error) { toast.error(error.message); return; }
+                      toast.success("Post updated!");
+                    } else {
+                      const { error } = await supabase.from("blog_posts").insert(payload);
+                      if (error) { toast.error(error.message); return; }
+                      toast.success("Post added!");
+                    }
+                    setBlogDialogOpen(false); fetchData();
+                  }}><Save className="h-4 w-4 mr-2" /> {editingBlog ? "Update" : "Save"}</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        );
+
+      case "careers":
+        return (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold font-serif">Job Listings</h2>
+              <Button onClick={() => { setEditingJob(null); setJobForm(emptyJobForm); setJobDialogOpen(true); }} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                <Plus className="h-4 w-4 mr-2" /> Add Job
+              </Button>
+            </div>
+            {jobListings.length === 0 ? <p className="text-muted-foreground">No job listings.</p> : (
+              <div className="space-y-3">
+                {jobListings.map((job: any) => (
+                  <Card key={job.id}>
+                    <CardContent className="p-4 flex items-center justify-between">
+                      <div>
+                        <h3 className="font-semibold">{job.title}</h3>
+                        <p className="text-sm text-muted-foreground">{job.department} · {job.status}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button size="icon" variant="ghost" onClick={() => {
+                          setEditingJob(job);
+                          setJobForm({ title: job.title, department: job.department, description: job.description || "", requirements: job.requirements || "", status: job.status });
+                          setJobDialogOpen(true);
+                        }}><Edit className="h-4 w-4" /></Button>
+                        <Button size="icon" variant="ghost" className="text-destructive" onClick={async () => {
+                          await supabase.from("job_listings").delete().eq("id", job.id);
+                          toast.success("Job deleted"); fetchData();
+                        }}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+            {/* Job Applications */}
+            <h3 className="text-xl font-bold font-serif mt-8 mb-4">Applications ({jobApplications.length})</h3>
+            {jobApplications.length === 0 ? <p className="text-muted-foreground">No applications yet.</p> : (
+              <div className="space-y-2">
+                {jobApplications.map((app: any) => (
+                  <Card key={app.id}>
+                    <CardContent className="p-4 flex items-center justify-between">
+                      <div>
+                        <p className="font-semibold">{app.name}</p>
+                        <p className="text-sm text-muted-foreground">{app.job_title} · {app.email} · {app.phone}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {app.cv_url && <a href={app.cv_url} target="_blank" rel="noopener noreferrer"><Button size="sm" variant="outline">CV</Button></a>}
+                        <Button size="icon" variant="ghost" className="text-destructive" onClick={async () => {
+                          await supabase.from("job_applications").delete().eq("id", app.id);
+                          toast.success("Application deleted"); fetchData();
+                        }}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+            <Dialog open={jobDialogOpen} onOpenChange={setJobDialogOpen}>
+              <DialogContent className="max-w-lg">
+                <DialogHeader><DialogTitle>{editingJob ? "Edit Job" : "Add Job"}</DialogTitle></DialogHeader>
+                <div className="space-y-3">
+                  <div><Label>Title</Label><Input value={jobForm.title} onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })} /></div>
+                  <div><Label>Department</Label><Input value={jobForm.department} onChange={(e) => setJobForm({ ...jobForm, department: e.target.value })} /></div>
+                  <div><Label>Description</Label><Textarea rows={4} value={jobForm.description} onChange={(e) => setJobForm({ ...jobForm, description: e.target.value })} /></div>
+                  <div><Label>Requirements</Label><Textarea rows={3} value={jobForm.requirements} onChange={(e) => setJobForm({ ...jobForm, requirements: e.target.value })} /></div>
+                  <div><Label>Status</Label>
+                    <Select value={jobForm.status} onValueChange={(v) => setJobForm({ ...jobForm, status: v })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="closed">Closed</SelectItem></SelectContent>
+                    </Select>
+                  </div>
+                  <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={async () => {
+                    if (!jobForm.title) { toast.error("Title required"); return; }
+                    const payload = { title: jobForm.title, department: jobForm.department, description: jobForm.description, requirements: jobForm.requirements, status: jobForm.status };
+                    if (editingJob) {
+                      const { error } = await supabase.from("job_listings").update(payload).eq("id", editingJob.id);
+                      if (error) { toast.error(error.message); return; }
+                      toast.success("Job updated!");
+                    } else {
+                      const { error } = await supabase.from("job_listings").insert(payload);
+                      if (error) { toast.error(error.message); return; }
+                      toast.success("Job added!");
+                    }
+                    setJobDialogOpen(false); fetchData();
+                  }}><Save className="h-4 w-4 mr-2" /> {editingJob ? "Update" : "Save"}</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        );
+
+      case "contact-inquiries":
+        return (
+          <div>
+            <h2 className="text-2xl font-bold font-serif mb-6">Contact Inquiries ({contactInquiries.length})</h2>
+            {contactInquiries.length === 0 ? <p className="text-muted-foreground">No inquiries yet.</p> : (
+              <div className="space-y-3">
+                {contactInquiries.map((inq: any) => (
+                  <Card key={inq.id}>
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <p className="font-semibold">{inq.name}</p>
+                          <p className="text-sm text-muted-foreground">{inq.email}{inq.phone ? ` · ${inq.phone}` : ""}</p>
+                          {inq.subject && <p className="text-sm font-medium mt-1">{inq.subject}</p>}
+                          <p className="text-sm mt-1">{inq.message}</p>
+                          <p className="text-xs text-muted-foreground mt-2">{new Date(inq.created_at).toLocaleString()}</p>
+                        </div>
+                        <Button size="icon" variant="ghost" className="text-destructive shrink-0" onClick={async () => {
+                          await supabase.from("contact_inquiries").delete().eq("id", inq.id);
+                          toast.success("Inquiry deleted"); fetchData();
+                        }}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+
       case "settings":
         return (
           <div>
