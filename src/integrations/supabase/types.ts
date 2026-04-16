@@ -342,6 +342,57 @@ export type Database = {
         }
         Relationships: []
       }
+      plots: {
+        Row: {
+          created_at: string
+          description: string | null
+          features: string[] | null
+          id: string
+          image: string | null
+          location: string | null
+          plot_number: string
+          price_per_katha: number
+          size_katha: number
+          sort_order: number
+          status: string
+          total_price: number | null
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          features?: string[] | null
+          id?: string
+          image?: string | null
+          location?: string | null
+          plot_number: string
+          price_per_katha?: number
+          size_katha?: number
+          sort_order?: number
+          status?: string
+          total_price?: number | null
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          features?: string[] | null
+          id?: string
+          image?: string | null
+          location?: string | null
+          plot_number?: string
+          price_per_katha?: number
+          size_katha?: number
+          sort_order?: number
+          status?: string
+          total_price?: number | null
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
