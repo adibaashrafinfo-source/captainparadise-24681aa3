@@ -38,10 +38,13 @@ const Footer = () => (
           <div className="flex flex-col gap-3">
             {[
               { to: "/", label: "Home" },
+              { to: "/about", label: "About" },
               { to: "/property", label: "Property" },
               { to: "/resort", label: "Resort" },
               { to: "/agro", label: "Agro Shop" },
-              { to: "/admin", label: "Admin Panel" },
+              { to: "/career", label: "Career" },
+              { to: "/blog", label: "Blog" },
+              { to: "/contact", label: "Contact" },
             ].map((link) => (
               <Link key={link.to} to={link.to} className="text-primary-foreground/60 hover:text-secondary transition-colors text-sm flex items-center gap-2 group">
                 <ArrowRight className="h-3 w-3 opacity-0 -ml-5 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
@@ -102,9 +105,8 @@ const Footer = () => (
           © 2026 Captain Real Estate Ltd. All rights reserved.
         </p>
         <div className="flex gap-6 text-xs text-primary-foreground/40">
-          <span className="hover:text-primary-foreground/60 cursor-pointer transition-colors">Privacy Policy</span>
-          <span className="hover:text-primary-foreground/60 cursor-pointer transition-colors">Terms of Service</span>
-          <span className="hover:text-primary-foreground/60 cursor-pointer transition-colors">Cookie Policy</span>
+          <Link to="/privacy-policy" className="hover:text-primary-foreground/60 transition-colors">Privacy Policy</Link>
+          <Link to="/terms" className="hover:text-primary-foreground/60 transition-colors">Terms of Service</Link>
         </div>
       </div>
     </div>
