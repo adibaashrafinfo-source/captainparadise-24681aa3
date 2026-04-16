@@ -10,6 +10,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import Index from "./pages/Index";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Career from "./pages/Career";
+import Blog from "./pages/Blog";
+import BlogDetail from "./pages/BlogDetail";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Terms from "./pages/Terms";
 import PropertyOverview from "./pages/property/PropertyOverview";
 import PropertyUnitDetail from "./pages/property/PropertyUnitDetail";
 import ResortOverview from "./pages/resort/ResortOverview";
@@ -39,6 +46,13 @@ const App = () => (
               <Navbar />
               <Routes>
                 <Route path="/" element={<Index />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/career" element={<Career />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<BlogDetail />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/terms" element={<Terms />} />
                 <Route path="/property" element={<PropertyOverview />} />
                 <Route path="/property/:id" element={<PropertyUnitDetail />} />
                 <Route path="/resort" element={<ResortOverview />} />

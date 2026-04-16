@@ -8,10 +8,13 @@ import captainLogo from "@/assets/captain-logo.png";
 
 const navLinks = [
   { label: "Home", path: "/" },
+  { label: "About", path: "/about" },
   { label: "Property", path: "/property" },
   { label: "Resort", path: "/resort" },
   { label: "Agro", path: "/agro" },
-  { label: "Admin", path: "/admin" },
+  { label: "Career", path: "/career" },
+  { label: "Blog", path: "/blog" },
+  { label: "Contact", path: "/contact" },
 ];
 
 const Navbar = () => {

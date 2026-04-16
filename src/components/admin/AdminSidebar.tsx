@@ -20,6 +20,9 @@ const menuItems = [
   { id: "units", label: "Manage Property", icon: Building2 },
   { id: "packages", label: "Manage Resort", icon: Trees },
   { id: "products", label: "Manage Agro", icon: ShoppingBag },
+  { id: "blog", label: "Blog Posts", icon: Globe },
+  { id: "careers", label: "Job Listings", icon: Briefcase },
+  { id: "contact-inquiries", label: "Contact Inquiries", icon: Mail },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
