@@ -90,18 +90,23 @@ const AdminDashboard = () => {
   const [jobListings, setJobListings] = useState<any[]>([]);
   const [jobApplications, setJobApplications] = useState<any[]>([]);
   const [contactInquiries, setContactInquiries] = useState<any[]>([]);
+  const [plots, setPlots] = useState<any[]>([]);
   const propertyInquiries = dbBookings.filter((b: any) => b.type === "property");
   const resortBookings = dbBookings.filter((b: any) => b.type === "resort");
 
-  // Blog/Job dialog states
+  // Blog/Job/Plot dialog states
   const [blogDialogOpen, setBlogDialogOpen] = useState(false);
   const [jobDialogOpen, setJobDialogOpen] = useState(false);
+  const [plotDialogOpen, setPlotDialogOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<any>(null);
   const [editingJob, setEditingJob] = useState<any>(null);
+  const [editingPlot, setEditingPlot] = useState<any>(null);
   const emptyBlogForm = { title: "", slug: "", content: "", image: "", author: "Captain Group", published: false };
   const emptyJobForm = { title: "", department: "General", description: "", requirements: "", status: "active" };
+  const emptyPlotForm = { plot_number: "", size_katha: "3", price_per_katha: "0", status: "available", type: "ongoing", location: "", image: "", description: "", features: "" };
   const [blogForm, setBlogForm] = useState(emptyBlogForm);
   const [jobForm, setJobForm] = useState(emptyJobForm);
+  const [plotForm, setPlotForm] = useState(emptyPlotForm);
 
   // Dialog states
   const [unitDialogOpen, setUnitDialogOpen] = useState(false);
