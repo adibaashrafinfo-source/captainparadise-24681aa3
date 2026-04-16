@@ -27,6 +27,8 @@ import Cart from "./pages/agro/Cart";
 import Checkout from "./pages/agro/Checkout";
 import OrderConfirmation from "./pages/agro/OrderConfirmation";
 import TrackOrder from "./pages/agro/TrackOrder";
+import CaptainValley from "./pages/valley/CaptainValley";
+import PlotDetail from "./pages/valley/PlotDetail";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminLogin from "./pages/admin/AdminLogin";
 import NotFound from "./pages/NotFound";
@@ -63,6 +65,8 @@ const App = () => (
                 <Route path="/agro/order-confirmation/:orderId" element={<OrderConfirmation />} />
                 <Route path="/agro/track" element={<TrackOrder />} />
                 <Route path="/agro/:id" element={<AgroProductDetail />} />
+                <Route path="/captain-valley" element={<CaptainValley />} />
+                <Route path="/captain-valley/:id" element={<PlotDetail />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="*" element={<NotFound />} />

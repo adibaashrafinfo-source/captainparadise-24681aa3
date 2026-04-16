@@ -10,6 +10,7 @@ const navLinks = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
   { label: "Property", path: "/property" },
+  { label: "Valley", path: "/captain-valley" },
   { label: "Resort", path: "/resort" },
   { label: "Agro", path: "/agro" },
   { label: "Career", path: "/career" },

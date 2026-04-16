@@ -40,6 +40,7 @@ const Footer = () => (
               { to: "/", label: "Home" },
               { to: "/about", label: "About" },
               { to: "/property", label: "Property" },
+              { to: "/captain-valley", label: "Captain Valley" },
               { to: "/resort", label: "Resort" },
               { to: "/agro", label: "Agro Shop" },
               { to: "/career", label: "Career" },
