@@ -478,39 +478,57 @@ const AdminDashboard = () => {
           <div>
             <h2 className="text-2xl font-bold font-serif mb-6">Agro E-commerce Orders ({dbOrders.length})</h2>
             {dbOrders.length === 0 ? (
-              <Card><CardContent className="p-8 text-center text-muted-foreground">কোনো অর্ডার নেই।</CardContent></Card>
+              <Card><CardContent className="p-8 text-center text-muted-foreground">No orders found yet.</CardContent></Card>
             ) : (
               <div className="space-y-3">
                 {dbOrders.map((o) => (
                   <Card key={o.id}>
                     <CardContent className="p-4">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="flex-1">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <p className="font-semibold">{o.id}</p>
+                            <p className="font-semibold break-all">{o.id}</p>
                             <Badge className={statusColors[o.status]}>{o.status}</Badge>
                             <Badge variant="outline">{o.payment_method.toUpperCase()}</Badge>
                             <Badge variant="outline">{o.delivery_option === "delivery" ? "🚚 Delivery" : "🏪 Pickup"}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground">👤 {o.customer_name} • 📞 {o.phone}</p>
-                          {o.address && <p className="text-sm text-muted-foreground">📍 {o.address}</p>}
+                          {o.address && <p className="text-sm text-muted-foreground break-words">📍 {o.address}</p>}
+                          <p className="text-xs text-muted-foreground mt-1">{new Date(o.created_at).toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>}
                           <div className="mt-2 space-y-1">
                             {(o.order_items || []).map((i: any) => (
                               <p key={i.id} className="text-sm">• {i.product_name} × {i.quantity} = ৳{(i.price * i.quantity).toLocaleString()}</p>
                             ))}
                           </div>
-                          <p className="text-sm font-bold text-secondary mt-2">মোট: ৳{o.total_price.toLocaleString()}</p>
+                          <p className="text-sm font-bold text-secondary mt-2">Total: ৳{o.total_price.toLocaleString()}</p>
                         </div>
-                        <Select value={o.status} onValueChange={(v) => { updateOrderStatusDb(o.id, v as any); }}>
-                          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="pending">Pending</SelectItem>
-                            <SelectItem value="processing">Processing</SelectItem>
-                            <SelectItem value="shipped">Shipped</SelectItem>
-                            <SelectItem value="delivered">Delivered</SelectItem>
-                            <SelectItem value="cancelled">Cancelled</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <div className="flex flex-col gap-2 w-full sm:w-auto">
+                          <Select value={o.status} onValueChange={(v) => { updateOrderStatusDb(o.id, v as any); }}>
+                            <SelectTrigger className="w-full sm:w-36"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="processing">Processing</SelectItem>
+                              <SelectItem value="shipped">Shipped</SelectItem>
+                              <SelectItem value="delivered">Delivered</SelectItem>
+                              <SelectItem value="cancelled">Cancelled</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Button
+                            variant="outline"
+                            className="text-destructive hover:text-destructive"
+                            onClick={async () => {
+                              if (!window.confirm("Delete this order permanently?")) return;
+                              const { error: itemsError } = await supabase.from("order_items").delete().eq("order_id", o.id);
+                              if (itemsError) { toast.error(itemsError.message); return; }
+                              const { error: orderError } = await supabase.from("orders").delete().eq("id", o.id);
+                              if (orderError) { toast.error(orderError.message); return; }
+                              toast.success("Order deleted!");
+                              fetchData();
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4 mr-2" /> Delete
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
