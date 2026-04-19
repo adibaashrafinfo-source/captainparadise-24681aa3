@@ -494,7 +494,7 @@ const AdminDashboard = () => {
                           </div>
                           <p className="text-sm text-muted-foreground">👤 {o.customer_name} • 📞 {o.phone}</p>
                           {o.address && <p className="text-sm text-muted-foreground break-words">📍 {o.address}</p>}
-                          <p className="text-xs text-muted-foreground mt-1">{new Date(o.created_at).toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>}
+                          <p className="text-xs text-muted-foreground mt-1">{new Date(o.created_at).toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>
                           <div className="mt-2 space-y-1">
                             {(o.order_items || []).map((i: any) => (
                               <p key={i.id} className="text-sm">• {i.product_name} × {i.quantity} = ৳{(i.price * i.quantity).toLocaleString()}</p>
