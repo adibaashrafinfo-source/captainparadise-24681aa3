@@ -20,7 +20,7 @@ const Index = () => {
         <div className="container mx-auto">
           <div className="text-center mb-12">
             <Building2 className="h-10 w-10 text-secondary mx-auto mb-3" />
-            <h2 className="text-3xl md:text-4xl font-bold font-serif mb-3">Captain Paradise — Real Estate</h2>
+            <h2 className="text-3xl md:text-4xl font-bold font-serif mb-3">Captain Paradise</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">12-storied luxury residential project at South Khulshi, Chattogram. 36 premium apartments with world-class amenities.</p>
           </div>
           {unitsLoading ? (
