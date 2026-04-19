@@ -15,7 +15,7 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      toast.error("নাম, ইমেইল এবং মেসেজ আবশ্যক");
+      toast.error("Name, email and message are required");
       return;
     }
     setLoading(true);
@@ -28,26 +28,26 @@ const Contact = () => {
     });
     setLoading(false);
     if (error) {
-      toast.error("মেসেজ পাঠাতে সমস্যা হয়েছে");
+      toast.error("Failed to send message. Please try again.");
     } else {
-      toast.success("আপনার মেসেজ সফলভাবে পাঠানো হয়েছে!");
+      toast.success("Your message has been sent successfully!");
       setForm({ name: "", email: "", phone: "", subject: "", message: "" });
     }
   };
 
   const contactInfo = [
-    { icon: MapPin, label: "ঠিকানা", value: "South Khulshi, Chattogram, Bangladesh" },
-    { icon: Phone, label: "ফোন", value: "+880 1XXX-XXXXXX" },
-    { icon: Mail, label: "ইমেইল", value: "info@captaingroup.com" },
-    { icon: Clock, label: "অফিস সময়", value: "সকাল ৯টা - সন্ধ্যা ৬টা (শনি-বৃহঃ)" },
+    { icon: MapPin, label: "Address", value: "South Khulshi, Chattogram, Bangladesh" },
+    { icon: Phone, label: "Phone", value: "+880 1XXX-XXXXXX" },
+    { icon: Mail, label: "Email", value: "info@captaingroup.com" },
+    { icon: Clock, label: "Office Hours", value: "9:00 AM - 6:00 PM (Sat-Thu)" },
   ];
 
   return (
     <div className="min-h-screen pt-16">
       <section className="bg-primary text-primary-foreground py-20 px-4">
         <div className="container mx-auto text-center max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">যোগাযোগ করুন</h1>
-          <p className="text-lg text-primary-foreground/80">আমাদের সাথে যোগাযোগ করুন — আমরা আপনাকে সাহায্য করতে প্রস্তুত।</p>
+          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">Contact Us</h1>
+          <p className="text-lg text-primary-foreground/80">Get in touch — we're here to help you with anything you need.</p>
         </div>
       </section>
 
@@ -56,34 +56,34 @@ const Contact = () => {
           {/* Contact Form */}
           <Card>
             <CardContent className="p-8">
-              <h2 className="text-2xl font-bold font-serif mb-6">মেসেজ পাঠান</h2>
+              <h2 className="text-2xl font-bold font-serif mb-6">Send a Message</h2>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="name">নাম *</Label>
+                    <Label htmlFor="name">Name *</Label>
                     <Input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={100} required />
                   </div>
                   <div>
-                    <Label htmlFor="email">ইমেইল *</Label>
+                    <Label htmlFor="email">Email *</Label>
                     <Input id="email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} maxLength={255} required />
                   </div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="phone">ফোন</Label>
+                    <Label htmlFor="phone">Phone</Label>
                     <Input id="phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={20} />
                   </div>
                   <div>
-                    <Label htmlFor="subject">বিষয়</Label>
+                    <Label htmlFor="subject">Subject</Label>
                     <Input id="subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} maxLength={200} />
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="message">মেসেজ *</Label>
+                  <Label htmlFor="message">Message *</Label>
                   <Textarea id="message" rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={1000} required />
                 </div>
                 <Button type="submit" disabled={loading} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">
-                  {loading ? "পাঠানো হচ্ছে..." : "মেসেজ পাঠান"}
+                  {loading ? "Sending..." : "Send Message"}
                 </Button>
               </form>
             </CardContent>
@@ -114,8 +114,8 @@ const Contact = () => {
             >
               <MessageCircle className="h-6 w-6 text-green-600" />
               <div>
-                <p className="font-semibold text-green-800">WhatsApp এ মেসেজ করুন</p>
-                <p className="text-sm text-green-600">সরাসরি চ্যাট করুন</p>
+                <p className="font-semibold text-green-800">Message us on WhatsApp</p>
+                <p className="text-sm text-green-600">Chat with us directly</p>
               </div>
             </a>
 

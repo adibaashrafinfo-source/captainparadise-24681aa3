@@ -50,7 +50,7 @@ const CaptainValley = () => {
           <Badge className="bg-secondary/20 text-secondary mb-4">🏡 Housing Project</Badge>
           <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">Captain Valley</h1>
           <p className="text-primary-foreground/70 max-w-2xl mx-auto text-lg">
-            প্রকৃতির কোলে আপনার স্বপ্নের বাড়ি। বিভিন্ন সাইজের প্লট পছন্দ করুন এবং নিজের মতো গড়ে তুলুন আপনার আবাস।
+            Your dream home in the lap of nature. Choose from a variety of plot sizes and build your own residence the way you envision it.
           </p>
         </div>
       </section>
@@ -60,10 +60,10 @@ const CaptainValley = () => {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { icon: TreePine, label: "সবুজ পরিবেশ", desc: "প্রকৃতি ঘেরা লোকেশন" },
-              { icon: Home, label: "নিরাপদ আবাসন", desc: "২৪/৭ নিরাপত্তা ব্যবস্থা" },
-              { icon: Ruler, label: "বিভিন্ন সাইজ", desc: "২.৫ থেকে ২০ কাঠা" },
-              { icon: MapPin, label: "সুবিধাজনক অবস্থান", desc: "সকল সুবিধা কাছে" },
+              { icon: TreePine, label: "Green Environment", desc: "Surrounded by nature" },
+              { icon: Home, label: "Secure Living", desc: "24/7 security service" },
+              { icon: Ruler, label: "Various Sizes", desc: "2.5 to 20 katha plots" },
+              { icon: MapPin, label: "Prime Location", desc: "All amenities nearby" },
             ].map((f) => (
               <div key={f.label} className="text-center p-4">
                 <f.icon className="h-8 w-8 mx-auto mb-2 text-secondary" />
@@ -81,40 +81,40 @@ const CaptainValley = () => {
           <div className="flex flex-wrap items-center gap-3 mb-6">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="প্লট নম্বর খুঁজুন..." className="pl-10" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input placeholder="Search plot number..." className="pl-10" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <Select value={sizeFilter} onValueChange={setSizeFilter}>
-              <SelectTrigger className="w-40"><Filter className="h-4 w-4 mr-2" /><SelectValue placeholder="সাইজ" /></SelectTrigger>
+              <SelectTrigger className="w-40"><Filter className="h-4 w-4 mr-2" /><SelectValue placeholder="Size" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">সকল সাইজ</SelectItem>
-                {uniqueSizes.map((s) => <SelectItem key={s} value={s}>{s} কাঠা</SelectItem>)}
+                <SelectItem value="all">All Sizes</SelectItem>
+                {uniqueSizes.map((s) => <SelectItem key={s} value={s}>{s} Katha</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40"><SelectValue placeholder="স্ট্যাটাস" /></SelectTrigger>
+              <SelectTrigger className="w-40"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">সকল স্ট্যাটাস</SelectItem>
+                <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="available">Available</SelectItem>
                 <SelectItem value="sold">Sold</SelectItem>
                 <SelectItem value="reserved">Reserved</SelectItem>
               </SelectContent>
             </Select>
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-40"><SelectValue placeholder="ধরন" /></SelectTrigger>
+              <SelectTrigger className="w-40"><SelectValue placeholder="Type" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">সকল ধরন</SelectItem>
+                <SelectItem value="all">All Types</SelectItem>
                 <SelectItem value="ongoing">Ongoing</SelectItem>
                 <SelectItem value="completed">Completed</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <p className="text-sm text-muted-foreground mb-4">{filteredPlots.length} টি প্লট পাওয়া গেছে</p>
+          <p className="text-sm text-muted-foreground mb-4">{filteredPlots.length} plot{filteredPlots.length !== 1 ? "s" : ""} found</p>
 
           {isLoading ? (
             <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
           ) : filteredPlots.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">কোনো প্লট পাওয়া যায়নি।</div>
+            <div className="text-center py-12 text-muted-foreground">No plots found.</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredPlots.map((plot: any) => (
@@ -133,8 +133,8 @@ const CaptainValley = () => {
                         <Badge className={statusColors[plot.status] || ""}>{plot.status}</Badge>
                       </div>
                       <div className="space-y-1 text-sm text-muted-foreground">
-                        <p>📐 {plot.size_katha} কাঠা</p>
-                        <p>💰 ৳{Number(plot.price_per_katha).toLocaleString()}/কাঠা</p>
+                        <p>📐 {plot.size_katha} Katha</p>
+                        <p>💰 ৳{Number(plot.price_per_katha).toLocaleString()}/Katha</p>
                         {plot.location && <p>📍 {plot.location}</p>}
                       </div>
                       <div className="flex items-center justify-between mt-4">
@@ -153,13 +153,13 @@ const CaptainValley = () => {
       {/* Installment Plan */}
       <section className="py-16 bg-primary/5">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold font-serif mb-4">কিস্তি সুবিধা</h2>
-          <p className="text-muted-foreground mb-8 max-w-xl mx-auto">সহজ কিস্তিতে প্লট কিনুন। ডাউন পেমেন্ট দিয়ে বাকি টাকা মাসিক কিস্তিতে পরিশোধ করুন।</p>
+          <h2 className="text-3xl font-bold font-serif mb-4">Easy Installment Plan</h2>
+          <p className="text-muted-foreground mb-8 max-w-xl mx-auto">Buy your plot with flexible installments. Pay a down payment and settle the rest in convenient monthly installments.</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
             {[
-              { label: "ডাউন পেমেন্ট", value: "৩০%", desc: "মোট মূল্যের" },
-              { label: "কিস্তির সময়", value: "৩ বছর", desc: "মাসিক কিস্তি" },
-              { label: "সুদের হার", value: "০%", desc: "কোনো সুদ নেই" },
+              { label: "Down Payment", value: "30%", desc: "Of total price" },
+              { label: "Installment Period", value: "3 Years", desc: "Monthly payments" },
+              { label: "Interest Rate", value: "0%", desc: "No interest charged" },
             ].map((i) => (
               <Card key={i.label}>
                 <CardContent className="p-6 text-center">
