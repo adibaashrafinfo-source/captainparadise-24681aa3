@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
@@ -24,9 +24,15 @@ const Checkout = () => {
   const [delivery, setDelivery] = useState<"pickup" | "delivery">("delivery");
   const [payment, setPayment] = useState<"bkash" | "nagad" | "cod">("cod");
   const [submitting, setSubmitting] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(false);
 
-  if (items.length === 0) {
-    navigate("/agro/cart");
+  useEffect(() => {
+    if (items.length === 0 && !orderPlaced) {
+      navigate("/agro/cart");
+    }
+  }, [items.length, orderPlaced, navigate]);
+
+  if (items.length === 0 && !orderPlaced) {
     return null;
   }
 
@@ -66,12 +72,13 @@ const Checkout = () => {
       const { error: itemsErr } = await supabase.from("order_items").insert(orderItems);
       if (itemsErr) throw itemsErr;
 
+      setOrderPlaced(true);
       clearCart();
       toast.success("Order placed successfully!");
-      navigate(`/agro/order-confirmation/${order.id}`);
+      navigate(`/agro/order-confirmation/${order.id}`, { replace: true });
     } catch (err: any) {
       console.error("Order error:", err);
-      toast.error("Failed to place order. Please try again.");
+      toast.error(err?.message || "Failed to place order. Please try again.");
     } finally {
       setSubmitting(false);
     }
