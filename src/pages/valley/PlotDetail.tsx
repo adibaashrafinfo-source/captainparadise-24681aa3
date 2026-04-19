@@ -31,32 +31,32 @@ const PlotDetail = () => {
   });
 
   const handleInquiry = async () => {
-    if (!inquiryForm.name || !inquiryForm.phone) { toast.error("নাম ও ফোন নম্বর দিন"); return; }
+    if (!inquiryForm.name || !inquiryForm.phone) { toast.error("Please enter name and phone number"); return; }
     setSubmitting(true);
     const { error } = await supabase.from("bookings").insert({
       type: "plot",
       item_id: plot?.id,
-      item_name: `Plot ${plot?.plot_number} (${plot?.size_katha} কাঠা)`,
+      item_name: `Plot ${plot?.plot_number} (${plot?.size_katha} Katha)`,
       guest_name: inquiryForm.name,
       phone: inquiryForm.phone,
       email: inquiryForm.message,
       total_price: Number(plot?.total_price) || 0,
     });
     setSubmitting(false);
-    if (error) { toast.error("ইনকোয়ারি পাঠানো যায়নি"); return; }
-    toast.success("ইনকোয়ারি সফলভাবে পাঠানো হয়েছে!");
+    if (error) { toast.error("Failed to send inquiry"); return; }
+    toast.success("Inquiry sent successfully!");
     setInquiryForm({ name: "", phone: "", message: "" });
   };
 
   if (isLoading) return <div className="min-h-screen flex items-center justify-center pt-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-  if (!plot) return <div className="min-h-screen flex items-center justify-center pt-16"><p>প্লট পাওয়া যায়নি</p></div>;
+  if (!plot) return <div className="min-h-screen flex items-center justify-center pt-16"><p>Plot not found</p></div>;
 
   return (
     <div className="min-h-screen pt-16">
       <section className="bg-gradient-to-br from-primary via-primary/95 to-primary/90 text-primary-foreground py-16">
         <div className="container mx-auto px-4">
           <Link to="/captain-valley" className="inline-flex items-center gap-2 text-primary-foreground/70 hover:text-secondary mb-6 transition-colors">
-            <ArrowLeft className="h-4 w-4" /> সকল প্লট
+            <ArrowLeft className="h-4 w-4" /> All Plots
           </Link>
           <div className="flex items-start justify-between flex-wrap gap-4">
             <div>
@@ -76,10 +76,10 @@ const PlotDetail = () => {
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { icon: Ruler, label: "সাইজ", value: `${plot.size_katha} কাঠা` },
-                { icon: MapPin, label: "লোকেশন", value: plot.location || "Captain Valley" },
-                { icon: Phone, label: "মূল্য/কাঠা", value: `৳${Number(plot.price_per_katha).toLocaleString()}` },
-                { icon: CheckCircle, label: "ধরন", value: plot.type },
+                { icon: Ruler, label: "Size", value: `${plot.size_katha} Katha` },
+                { icon: MapPin, label: "Location", value: plot.location || "Captain Valley" },
+                { icon: Phone, label: "Price/Katha", value: `৳${Number(plot.price_per_katha).toLocaleString()}` },
+                { icon: CheckCircle, label: "Type", value: plot.type },
               ].map((d) => (
                 <Card key={d.label}>
                   <CardContent className="p-4 text-center">
@@ -93,14 +93,14 @@ const PlotDetail = () => {
 
             {plot.description && (
               <div>
-                <h2 className="text-xl font-bold font-serif mb-3">বিস্তারিত</h2>
+                <h2 className="text-xl font-bold font-serif mb-3">Description</h2>
                 <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{plot.description}</p>
               </div>
             )}
 
             {plot.features && plot.features.length > 0 && (
               <div>
-                <h2 className="text-xl font-bold font-serif mb-3">সুবিধাসমূহ</h2>
+                <h2 className="text-xl font-bold font-serif mb-3">Features</h2>
                 <div className="grid grid-cols-2 gap-2">
                   {plot.features.map((f: string, i: number) => (
                     <div key={i} className="flex items-center gap-2 text-sm"><CheckCircle className="h-4 w-4 text-secondary" /> {f}</div>
@@ -114,20 +114,20 @@ const PlotDetail = () => {
           <div className="space-y-6">
             <Card className="border-secondary/30">
               <CardContent className="p-6">
-                <p className="text-sm text-muted-foreground mb-1">মোট মূল্য</p>
+                <p className="text-sm text-muted-foreground mb-1">Total Price</p>
                 <p className="text-3xl font-bold text-secondary mb-4">৳{Number(plot.total_price).toLocaleString()}</p>
                 <div className="space-y-2 text-sm text-muted-foreground mb-6">
-                  <p>📐 {plot.size_katha} কাঠা × ৳{Number(plot.price_per_katha).toLocaleString()}/কাঠা</p>
+                  <p>📐 {plot.size_katha} Katha × ৳{Number(plot.price_per_katha).toLocaleString()}/Katha</p>
                 </div>
 
-                <h3 className="font-semibold mb-3">ইনকোয়ারি পাঠান</h3>
+                <h3 className="font-semibold mb-3">Send an Inquiry</h3>
                 <div className="space-y-3">
-                  <Input placeholder="আপনার নাম" value={inquiryForm.name} onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })} />
-                  <Input placeholder="ফোন নম্বর" value={inquiryForm.phone} onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })} />
-                  <Textarea placeholder="বার্তা (ঐচ্ছিক)" value={inquiryForm.message} onChange={(e) => setInquiryForm({ ...inquiryForm, message: e.target.value })} />
+                  <Input placeholder="Your Name" value={inquiryForm.name} onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })} />
+                  <Input placeholder="Phone Number" value={inquiryForm.phone} onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })} />
+                  <Textarea placeholder="Message (optional)" value={inquiryForm.message} onChange={(e) => setInquiryForm({ ...inquiryForm, message: e.target.value })} />
                   <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={handleInquiry} disabled={submitting || plot.status === "sold"}>
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                    {plot.status === "sold" ? "বিক্রি হয়ে গেছে" : "ইনকোয়ারি পাঠান"}
+                    {plot.status === "sold" ? "Sold Out" : "Send Inquiry"}
                   </Button>
                 </div>
               </CardContent>
@@ -135,12 +135,12 @@ const PlotDetail = () => {
 
             <Card>
               <CardContent className="p-6">
-                <h3 className="font-semibold mb-3">সরাসরি যোগাযোগ</h3>
+                <h3 className="font-semibold mb-3">Direct Contact</h3>
                 <a href="tel:+8801881637074" className="flex items-center gap-2 text-sm hover:text-secondary transition-colors mb-2">
                   <Phone className="h-4 w-4 text-secondary" /> +880 1881-637074
                 </a>
                 <a href="https://wa.me/8801881637074" target="_blank" rel="noopener noreferrer" className="inline-block mt-2">
-                  <Button variant="outline" className="w-full">💬 WhatsApp এ মেসেজ করুন</Button>
+                  <Button variant="outline" className="w-full">💬 Message on WhatsApp</Button>
                 </a>
               </CardContent>
             </Card>

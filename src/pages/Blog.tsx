@@ -34,8 +34,8 @@ const Blog = () => {
     <div className="min-h-screen pt-16">
       <section className="bg-primary text-primary-foreground py-20 px-4">
         <div className="container mx-auto text-center max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">ব্লগ ও নিউজ</h1>
-          <p className="text-lg text-primary-foreground/80">Captain Group এর সর্বশেষ খবর, আপডেট ও ইনসাইট।</p>
+          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">Blog & News</h1>
+          <p className="text-lg text-primary-foreground/80">Latest news, updates, and insights from Captain Group.</p>
         </div>
       </section>
 
@@ -47,8 +47,8 @@ const Blog = () => {
             <Card>
               <CardContent className="p-12 text-center">
                 <Newspaper className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-xl font-bold font-serif mb-2">এখনো কোনো পোস্ট নেই</h3>
-                <p className="text-muted-foreground">শীঘ্রই নতুন কনটেন্ট আসবে।</p>
+                <h3 className="text-xl font-bold font-serif mb-2">No posts yet</h3>
+                <p className="text-muted-foreground">New content coming soon.</p>
               </CardContent>
             </Card>
           ) : (
@@ -66,7 +66,7 @@ const Blog = () => {
                       {post.content && <p className="text-muted-foreground text-sm line-clamp-3 mb-3">{post.content}</p>}
                       <div className="flex items-center gap-3 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1"><User className="h-3 w-3" /> {post.author}</span>
-                        <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(post.created_at).toLocaleDateString("bn-BD")}</span>
+                        <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(post.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</span>
                       </div>
                     </CardContent>
                   </Card>
