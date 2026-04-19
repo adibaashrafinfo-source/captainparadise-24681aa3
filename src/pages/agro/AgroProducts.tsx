@@ -95,7 +95,7 @@ const AgroProducts = () => {
         <div className="relative z-10 text-center text-primary-foreground px-4 max-w-3xl">
           <p className="text-secondary uppercase tracking-widest text-sm mb-3 font-medium">Captain Agro Farm</p>
           <h1 className="text-4xl md:text-5xl font-bold font-serif mb-3">Premium Livestock & Organic Foods</h1>
-          <p className="text-lg text-primary-foreground/80">Farm-fresh livestock, deshi murgi, hash, and 100% organic foods — delivered to your door</p>
+          <p className="text-lg text-primary-foreground/80">Farm-fresh livestock, deshi chicken, duck, and 100% organic foods — delivered to your door</p>
         </div>
       </section>
 
@@ -125,7 +125,7 @@ const AgroProducts = () => {
           <h2 className="text-3xl font-bold font-serif mb-4">Welcome to Captain Agro Farm</h2>
           <p className="text-muted-foreground leading-relaxed">
             Captain Agro Farm is your trusted source for premium, healthy livestock and organic foods in Bangladesh.
-            Cows and goats can be booked directly for delivery, while our deshi murgi, hash, and organic foods can be added to your cart for instant checkout.
+            Cows and goats can be booked directly for delivery, while our deshi chicken, duck, and organic foods can be added to your cart for instant checkout.
           </p>
         </div>
       </section>
