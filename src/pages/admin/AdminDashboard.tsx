@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import ImageUpload from "@/components/admin/ImageUpload";
+import DashboardAnalytics from "@/components/admin/DashboardAnalytics";
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
@@ -317,83 +318,26 @@ const AdminDashboard = () => {
       case "dashboard":
         return (
           <div>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold font-serif">Dashboard Overview</h2>
-              <Button variant="outline" size="sm" onClick={handleLogout}>
-                <LogOut className="h-4 w-4 mr-2" /> Logout
-              </Button>
-            </div>
             {!isAdmin && (
               <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm">
-                ⚠️ আপনার Admin role নেই। ডাটা দেখতে পারবেন কিন্তু পরিবর্তন করতে পারবেন না।
+                ⚠️ You don't have Admin role. You can view data but cannot make changes.
               </div>
             )}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-              {[
-                { label: "Property Units", value: units.length, icon: Building2, color: "bg-blue-500/10", tab: "units" },
-                { label: "Resort Packages", value: packages.length, icon: Trees, color: "bg-green-500/10", tab: "packages" },
-                { label: "Agro Products", value: products.length, icon: ShoppingBag, color: "bg-orange-500/10", tab: "products" },
-                { label: "Inquiries/Bookings", value: dbBookings.length, icon: ClipboardList, color: "bg-purple-500/10", tab: "property-inquiries" },
-                { label: "Agro Orders", value: dbOrders.length, icon: Package, color: "bg-pink-500/10", tab: "agro-orders" },
-              ].map((s) => (
-                <Card key={s.label} className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setActiveTab(s.tab)}>
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <div className={`h-10 w-10 rounded-lg ${s.color} flex items-center justify-center`}>
-                      <s.icon className="h-5 w-5 text-secondary" />
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold">{s.value}</p>
-                      <p className="text-xs text-muted-foreground">{s.label}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
             {dataLoading ? (
-              <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+              <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
-                  <CardContent className="p-5">
-                    <h3 className="font-semibold mb-3">Recent Inquiries & Bookings</h3>
-                    {dbBookings.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">কোনো ইনকোয়ারি/বুকিং নেই</p>
-                    ) : (
-                      <div className="space-y-2">
-                        {dbBookings.slice(0, 5).map((b) => (
-                          <div key={b.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
-                            <div>
-                              <p className="font-medium">{b.guest_name}</p>
-                              <p className="text-xs text-muted-foreground">{b.item_name}</p>
-                            </div>
-                            <Badge className={statusColors[b.status]}>{b.status}</Badge>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-5">
-                    <h3 className="font-semibold mb-3">Recent Agro Orders</h3>
-                    {dbOrders.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">কোনো অর্ডার নেই</p>
-                    ) : (
-                      <div className="space-y-2">
-                        {dbOrders.slice(0, 5).map((o) => (
-                          <div key={o.id} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
-                            <div>
-                              <p className="font-medium">{o.customer_name}</p>
-                              <p className="text-xs text-muted-foreground">৳{o.total_price.toLocaleString()}</p>
-                            </div>
-                            <Badge className={statusColors[o.status]}>{o.status}</Badge>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
+              <DashboardAnalytics
+                units={units}
+                packages={packages}
+                products={products}
+                orders={dbOrders}
+                bookings={dbBookings}
+                blogPosts={blogPosts}
+                jobApplications={jobApplications}
+                contactInquiries={contactInquiries}
+                onTabChange={setActiveTab}
+                onRefresh={fetchData}
+              />
             )}
           </div>
         );
