@@ -55,9 +55,9 @@ const OrderConfirmation = () => {
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
           <CheckCircle className="h-20 w-20 text-secondary mx-auto mb-4" />
-          <h1 className="text-3xl font-bold font-serif mb-2">অর্ডার সফলভাবে সম্পন্ন!</h1>
+          <h1 className="text-3xl font-bold font-serif mb-2">Order Placed Successfully!</h1>
           <p className="text-muted-foreground">
-            আপনার অর্ডার গ্রহণ করা হয়েছে। আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো।
+            Your order has been received. We'll contact you shortly.
           </p>
         </div>
 
@@ -67,46 +67,46 @@ const OrderConfirmation = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Package className="h-5 w-5 text-secondary" />
-                  <h3 className="font-semibold text-lg">অর্ডার ডিটেইলস</h3>
+                  <h3 className="font-semibold text-lg">Order Details</h3>
                 </div>
                 <Badge className="bg-yellow-100 text-yellow-800">{order.status}</Badge>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-muted-foreground">অর্ডার ID</p>
+                  <p className="text-muted-foreground">Order ID</p>
                   <p className="font-mono font-medium text-xs break-all">{order.id}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">তারিখ</p>
-                  <p className="font-medium">{new Date(order.created_at).toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" })}</p>
+                  <p className="text-muted-foreground">Date</p>
+                  <p className="font-medium">{new Date(order.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">নাম</p>
+                  <p className="text-muted-foreground">Name</p>
                   <p className="font-medium">{order.customer_name}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">ফোন</p>
+                  <p className="text-muted-foreground">Phone</p>
                   <p className="font-medium">{order.phone}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">ডেলিভারি</p>
-                  <p className="font-medium">{order.delivery_option === "delivery" ? "🚚 হোম ডেলিভারি" : "🏪 সেলফ পিকআপ"}</p>
+                  <p className="text-muted-foreground">Delivery</p>
+                  <p className="font-medium">{order.delivery_option === "delivery" ? "🚚 Home Delivery" : "🏪 Self Pickup"}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">পেমেন্ট</p>
+                  <p className="text-muted-foreground">Payment</p>
                   <p className="font-medium uppercase">{order.payment_method}</p>
                 </div>
                 {order.address && (
                   <div className="col-span-2">
-                    <p className="text-muted-foreground">ঠিকানা</p>
+                    <p className="text-muted-foreground">Address</p>
                     <p className="font-medium">{order.address}</p>
                   </div>
                 )}
               </div>
 
               <div className="border-t pt-4">
-                <p className="font-semibold mb-2">পণ্য তালিকা</p>
+                <p className="font-semibold mb-2">Items</p>
                 <div className="space-y-2">
                   {order.order_items.map((item) => (
                     <div key={item.id} className="flex justify-between text-sm">
@@ -116,7 +116,7 @@ const OrderConfirmation = () => {
                   ))}
                 </div>
                 <div className="border-t mt-3 pt-3 flex justify-between font-bold text-lg">
-                  <span>মোট</span>
+                  <span>Total</span>
                   <span className="text-secondary">৳{order.total_price.toLocaleString()}</span>
                 </div>
               </div>
@@ -126,10 +126,10 @@ const OrderConfirmation = () => {
 
         <div className="flex gap-4 justify-center">
           <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
-            <Link to="/agro">আরো কিনুন</Link>
+            <Link to="/agro">Continue Shopping</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/">হোম পেজ</Link>
+            <Link to="/">Home</Link>
           </Button>
         </div>
       </div>
