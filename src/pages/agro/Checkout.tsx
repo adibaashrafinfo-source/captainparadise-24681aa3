@@ -71,7 +71,7 @@ const Checkout = () => {
       navigate(`/agro/order-confirmation/${order.id}`);
     } catch (err: any) {
       console.error("Order error:", err);
-      toast.error("অর্ডার দিতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+      toast.error("Failed to place order. Please try again.");
     } finally {
       setSubmitting(false);
     }

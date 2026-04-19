@@ -37,7 +37,7 @@ const Career = () => {
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!applyJob || !form.name.trim() || !form.email.trim() || !form.phone.trim()) {
-      toast.error("সব তথ্য পূরণ করুন");
+      toast.error("Please fill in all required fields");
       return;
     }
     setSubmitting(true);
@@ -65,9 +65,9 @@ const Career = () => {
 
     setSubmitting(false);
     if (error) {
-      toast.error("আবেদন জমা দিতে সমস্যা হয়েছে");
+      toast.error("Failed to submit application. Please try again.");
     } else {
-      toast.success("আবেদন সফলভাবে জমা হয়েছে!");
+      toast.success("Application submitted successfully!");
       setApplyJob(null);
       setForm({ name: "", email: "", phone: "", cover_letter: "" });
       setCvFile(null);
@@ -78,8 +78,8 @@ const Career = () => {
     <div className="min-h-screen pt-16">
       <section className="bg-primary text-primary-foreground py-20 px-4">
         <div className="container mx-auto text-center max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">ক্যারিয়ার</h1>
-          <p className="text-lg text-primary-foreground/80">Captain Group এ আপনার ক্যারিয়ার গড়ুন — আমাদের টিমে যোগ দিন।</p>
+          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">Careers</h1>
+          <p className="text-lg text-primary-foreground/80">Build your career at Captain Group — join our team.</p>
         </div>
       </section>
 
@@ -91,8 +91,8 @@ const Career = () => {
             <Card>
               <CardContent className="p-12 text-center">
                 <Briefcase className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-xl font-bold font-serif mb-2">বর্তমানে কোনো পদ খালি নেই</h3>
-                <p className="text-muted-foreground">নতুন সুযোগের জন্য পরে আবার দেখুন।</p>
+                <h3 className="text-xl font-bold font-serif mb-2">No open positions right now</h3>
+                <p className="text-muted-foreground">Check back later for new opportunities.</p>
               </CardContent>
             </Card>
           ) : (
@@ -111,7 +111,7 @@ const Career = () => {
                         {job.description && <p className="text-muted-foreground mt-3 text-sm line-clamp-2">{job.description}</p>}
                       </div>
                       <Button onClick={() => setApplyJob(job)} className="bg-secondary text-secondary-foreground hover:bg-secondary/90 shrink-0">
-                        আবেদন করুন
+                        Apply Now
                       </Button>
                     </div>
                   </CardContent>
@@ -126,33 +126,33 @@ const Career = () => {
       <Dialog open={!!applyJob} onOpenChange={() => setApplyJob(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="font-serif">আবেদন করুন — {applyJob?.title}</DialogTitle>
+            <DialogTitle className="font-serif">Apply for — {applyJob?.title}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleApply} className="space-y-4">
             <div>
-              <Label>নাম *</Label>
+              <Label>Name *</Label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={100} required />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>ইমেইল *</Label>
+                <Label>Email *</Label>
                 <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} maxLength={255} required />
               </div>
               <div>
-                <Label>ফোন *</Label>
+                <Label>Phone *</Label>
                 <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={20} required />
               </div>
             </div>
             <div>
-              <Label>CV আপলোড</Label>
+              <Label>Upload CV</Label>
               <Input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setCvFile(e.target.files?.[0] || null)} />
             </div>
             <div>
-              <Label>কভার লেটার</Label>
+              <Label>Cover Letter</Label>
               <Textarea rows={3} value={form.cover_letter} onChange={(e) => setForm({ ...form, cover_letter: e.target.value })} maxLength={1000} />
             </div>
             <Button type="submit" disabled={submitting} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">
-              {submitting ? "জমা হচ্ছে..." : "আবেদন জমা দিন"}
+              {submitting ? "Submitting..." : "Submit Application"}
             </Button>
           </form>
         </DialogContent>

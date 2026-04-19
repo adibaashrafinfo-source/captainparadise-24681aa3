@@ -43,7 +43,7 @@ const AgroProducts = () => {
       breed: p.breed || "",
       health: p.health || "",
     });
-    toast.success("কার্টে যোগ হয়েছে!");
+    toast.success("Added to cart!");
   };
 
   const handleBuyNow = (p: DbAgroProduct) => {
@@ -54,7 +54,7 @@ const AgroProducts = () => {
   const handleSubmitBooking = async () => {
     if (!bookingProduct) return;
     if (!form.name || !form.phone) {
-      toast.error("নাম এবং ফোন নম্বর দিন");
+      toast.error("Please enter name and phone number");
       return;
     }
     setSubmitting(true);
@@ -70,10 +70,10 @@ const AgroProducts = () => {
     });
     setSubmitting(false);
     if (error) {
-      toast.error("বুকিং হয়নি, আবার চেষ্টা করুন");
+      toast.error("Booking failed, please try again");
       return;
     }
-    toast.success("বুকিং সফল! আমরা শীঘ্রই যোগাযোগ করব।");
+    toast.success("Booking confirmed! We'll contact you shortly.");
     setBookingProduct(null);
     setForm({ name: "", phone: "", address: "" });
   };
@@ -215,7 +215,7 @@ const AgroProducts = () => {
       <section className="py-12 px-4 bg-primary text-primary-foreground">
         <div className="container mx-auto text-center">
           <h2 className="text-2xl font-bold font-serif mb-3">Need Help Choosing?</h2>
-          <p className="text-primary-foreground/70 mb-4">সরাসরি আমাদের সাথে যোগাযোগ করুন</p>
+          <p className="text-primary-foreground/70 mb-4">Get in touch with us directly</p>
           <div className="flex flex-wrap gap-4 justify-center">
             {projectInfo.contactNumbers.map((num) => (
               <a key={num} href={`tel:${num.replace(/\s/g, "")}`} className="flex items-center gap-2 text-secondary font-semibold hover:underline">
@@ -232,7 +232,7 @@ const AgroProducts = () => {
           <DialogHeader>
             <DialogTitle>Book {bookingProduct?.name}</DialogTitle>
             <DialogDescription>
-              আপনার তথ্য দিন — আমরা শীঘ্রই কনফার্মেশনের জন্য যোগাযোগ করব। মূল্য: ৳{bookingProduct?.price.toLocaleString()}
+              Enter your details — we'll contact you shortly to confirm. Price: ৳{bookingProduct?.price.toLocaleString()}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
