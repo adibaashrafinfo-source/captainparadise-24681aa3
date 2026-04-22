@@ -28,6 +28,9 @@ export type Database = {
           name: string
           price: number
           sort_order: number
+          status: string
+          subcategory: string
+          unique_code: string | null
           updated_at: string
           weight: string | null
         }
@@ -44,6 +47,9 @@ export type Database = {
           name: string
           price: number
           sort_order?: number
+          status?: string
+          subcategory?: string
+          unique_code?: string | null
           updated_at?: string
           weight?: string | null
         }
@@ -60,6 +66,9 @@ export type Database = {
           name?: string
           price?: number
           sort_order?: number
+          status?: string
+          subcategory?: string
+          unique_code?: string | null
           updated_at?: string
           weight?: string | null
         }
@@ -116,6 +125,7 @@ export type Database = {
           status: string
           total_price: number
           type: string
+          unique_code: string | null
           updated_at: string
           user_id: string | null
         }
@@ -133,6 +143,7 @@ export type Database = {
           status?: string
           total_price?: number
           type: string
+          unique_code?: string | null
           updated_at?: string
           user_id?: string | null
         }
@@ -150,6 +161,7 @@ export type Database = {
           status?: string
           total_price?: number
           type?: string
+          unique_code?: string | null
           updated_at?: string
           user_id?: string | null
         }
@@ -258,6 +270,45 @@ export type Database = {
           requirements?: string | null
           status?: string
           title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      kingdom_attractions: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          image: string | null
+          images: string[] | null
+          name: string
+          price: number
+          sort_order: number
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image?: string | null
+          images?: string[] | null
+          name: string
+          price?: number
+          sort_order?: number
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image?: string | null
+          images?: string[] | null
+          name?: string
+          price?: number
+          sort_order?: number
+          type?: string
           updated_at?: string
         }
         Relationships: []
