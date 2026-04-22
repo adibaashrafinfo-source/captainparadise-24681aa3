@@ -1,101 +1,102 @@
 
 
-# Captain Group Multi-Business Ecosystem — Implementation Plan
+# Captain Group — PDF-Based Restructure Plan
 
-This is a very large-scale project. The current codebase already has a working foundation with Property (Captain Paradise), Resort (Captain Kingdom), and Agro modules plus an admin dashboard with authentication. I recommend building this incrementally in **phases** rather than all at once — each phase delivers usable value.
+The PDF defines four core business modules. I'll align the entire site with this structure: **Captain Kingdom (Amusement Park)**, **Resort**, **Captain Agro** (with unique-code livestock booking), and **Captain Valley (Real Estate)**.
 
----
+## What Will Change
 
-## What Already Exists
-- Home page with Hero slider, Property/Resort/Agro previews, testimonials
-- Property module (unit listing + detail + inquiry form)
-- Resort module (package listing + detail + booking)
-- Agro module (product listing + detail + cart + checkout + order tracking)
-- Admin dashboard with CRUD for all 3 modules, booking/order management
-- Auth system with admin login, role-based access
-- Database tables with RLS for all entities
-- Image upload to storage
+### 1. NEW Module — Captain Kingdom (Amusement Park)
+A brand-new section the site doesn't have yet.
+- New page `/kingdom` — "Park as like as Foys Lake" theme
+- Sections: Park rides, attractions, ticket pricing, opening hours, gallery
+- Booking facility: Park entry tickets (adult/child/family packs)
+- Add to navbar between Home and Property
+- New DB table `kingdom_attractions` (name, description, image, type, price)
+- Admin CRUD tab in dashboard
 
-## Phase 1 — New Pages & Navigation Expansion
-**Priority: High | Effort: Medium**
+### 2. Resort Module — Expand per PDF
+Current resort exists but needs PDF-aligned features:
+- Add explicit feature blocks: **Cottage, Swimming Pool, Restaurant, Water Ride, Kids Play Items**
+- **Booking Facilities** consolidated booking page covering all three: **Park ticket, Cottage, Suites & Rooms** (PDF says "Swits & room" → Suites & Rooms)
+- Keep existing resort packages
 
-1. **Create new pages:**
-   - `/about` — About Captain Group (company history, mission, team)
-   - `/career` — Job listings, apply form with CV upload
-   - `/contact` — Contact form, Google Map embed, WhatsApp button
-   - `/blog` — Blog listing + `/blog/:slug` detail page
-   - `/privacy-policy` and `/terms` — Static legal pages
+### 3. Captain Agro — Unique Code Livestock System (Major Update)
+PDF explicitly requires: *"each cow/goat/buffalo/duck has a unique individual code, and booking happens with that code"*.
 
-2. **Create new DB tables** (migration):
-   - `blog_posts` (id, title, slug, content, image, author, published, created_at)
-   - `job_listings` (id, title, department, description, requirements, status, created_at)
-   - `job_applications` (id, job_id, name, email, phone, cv_url, created_at)
-   - `contact_inquiries` (id, name, email, phone, message, created_at)
+- Add `unique_code` column to `agro_products` (e.g., `COW-001`, `GOAT-014`)
+- Display the code prominently on every livestock card and detail page
+- Booking dialog requires customer to confirm/enter the unique code
+- Order/Booking record stores the unique code → once booked, that specific animal is marked **Reserved/Sold** and removed from listing
+- Add `status` column (available / reserved / sold)
 
-3. **Update navigation** — Add About, Career, Contact, Blog links to Navbar
+**Categories per PDF** (organize Agro into tabs):
+- **Qurbani Livestock**: Cow, Goat, Buffalo (Mohish), Duck → with unique codes, **Book Now** only
+- **Poultry**: Pahari Murgi (Hill Chicken), Fancy Hash & Murgi (Fancy Duck & Chicken) → Cart + Buy Now
+- **Fruits**: Banana, Papaya, Dragon Fruit, Lemon → Cart + Buy Now
+- **Vegetables**: Generic vegetables section → Cart + Buy Now
 
-4. **Admin panel extensions** — Add Blog, Career, Contact Inquiries management tabs to sidebar
+### 4. Captain Valley (Real Estate) — Refine per PDF
+Current valley exists. Add PDF-specified items:
+- Tagline: **Housing Society**
+- Three offerings shown on overview: **Plot Booking**, **Invest in Plot**, **PWT Booking** (Plot With Title — registration/transfer service)
+- Plot sizes restricted to PDF list: **2.5, 3, 5, 10, 20 Katha** (filter dropdown updated)
+- "Invest in Plot" CTA → inquiry form for investors
 
-## Phase 2 — Captain Valley (Housing/Plot Project)
-**Priority: High | Effort: Medium**
+### 5. Homepage Restructure
+Replace the current 3-section layout with 4 module cards matching the PDF:
+1. Captain Kingdom (Amusement Park)
+2. Resort & Booking
+3. Captain Agro (with livestock unique-code highlight)
+4. Captain Valley (Housing Society)
 
-1. **Create DB table**: `plots` (id, plot_number, size_katha, price_per_katha, status, type, location, image, description)
-2. **New pages**: `/captain-valley` overview + `/captain-valley/:id` detail
-3. **Features**: Plot filters (size, status, type), plot number search, installment plan section, inquiry form
-4. **Admin**: Plot CRUD management in dashboard
+Hero slider updated with one slide per module.
 
-## Phase 3 — Resort Enhancements (Captain Kingdom)
-**Priority: Medium | Effort: High**
+### 6. Navbar Update
+New order: Home · Kingdom · Resort · Agro · Valley · About · Career · Blog · Contact
+(Property/Captain Paradise residential merged into Valley as it overlaps with housing — OR kept separate if you prefer; see Question below)
 
-1. **New DB tables**: `tickets` (entry/ride), `events`, `restaurant_menu`, `promo_codes`, `reviews`
-2. **Features**: Live booking calendar, ticket purchase flow, promo code system, customer reviews, event booking
-3. **Admin**: Ticket management, menu management, promo code CRUD, event management
+## Technical Details
 
-## Phase 4 — Agro Investment System
-**Priority: Medium | Effort: Medium**
+**Database migrations:**
+```sql
+-- New table
+CREATE TABLE kingdom_attractions (id, name, description, type, price, image, sort_order, ...);
 
-1. **New DB table**: `investment_plans` (id, type, name, min_amount, duration, roi_percentage, description)
-2. **New pages**: `/agro/invest` — Investment plans listing with profit calculator
-3. **Features**: ROI calculator, investor inquiry form, plan comparison
+-- Agro updates
+ALTER TABLE agro_products 
+  ADD COLUMN unique_code TEXT UNIQUE,
+  ADD COLUMN status TEXT DEFAULT 'available',
+  ADD COLUMN subcategory TEXT; -- 'qurbani' | 'poultry' | 'fruit' | 'vegetable'
 
-## Phase 5 — Payment Integration (bKash/Nagad)
-**Priority: High | Effort: High**
+-- Seed: assign codes to existing cows/goats; add poultry/fruit/vegetable demo rows
+```
 
-1. **Edge functions** for bKash and Nagad payment APIs
-2. **Requires**: bKash merchant credentials, Nagad merchant credentials (user must provide API keys)
-3. **Payment flow**: Checkout → Payment gateway redirect → Callback → Order confirmation
-4. **DB updates**: Add payment_status, transaction_id to orders table
+**New/edited files (high level):**
+- `src/pages/Kingdom.tsx` (new)
+- `src/pages/resort/BookingFacilities.tsx` (new — unified booking)
+- `src/pages/agro/AgroProducts.tsx` (tabbed by subcategory, unique-code display)
+- `src/pages/agro/AgroProductDetail.tsx` (show + lock unique code on booking)
+- `src/pages/valley/CaptainValley.tsx` (PWT/Invest blocks, restricted katha filter)
+- `src/pages/Index.tsx` (4-module layout)
+- `src/components/Navbar.tsx` (Kingdom link)
+- `src/pages/admin/AdminDashboard.tsx` (Kingdom CRUD tab + agro unique-code field)
 
-## Phase 6 — Marketing & SEO
-**Priority: Medium | Effort: Low-Medium**
+**Admin panel:** New "Kingdom" tab; Agro form gains `unique_code`, `subcategory`, and `status` fields; bookings list shows the locked unique code.
 
-1. **Facebook Pixel** + **Google Analytics 4** + **GTM** integration in `index.html`
-2. **Dynamic SEO meta tags** using react-helmet-async per page
-3. **Admin setting**: SEO meta fields, tracking code management
-4. **Sitemap generation**
+## Two Questions Before I Build
 
-## Phase 7 — UX Enhancements
-**Priority: Medium | Effort: Medium**
+<lov-actions>
+<lov-ask
+  question="Should the existing Captain Paradise (12-storey apartment building) module stay as a separate section, or merge it into Captain Valley since the PDF lists Real Estate as one unified module?"
+  option-1="Keep separate — Captain Paradise (apartments) and Captain Valley (plots) remain two independent menu items"
+  option-2="Merge — Make Captain Valley the single 'Real Estate' hub containing both plots and the Captain Paradise building"
+></lov-ask>
 
-1. **Floating buttons**: WhatsApp chat, click-to-call, sticky contact
-2. **Multi-language support** (Bangla/English) using i18n
-3. **EMI Calculator** on property pages
-4. **Brochure download** (PDF)
-5. **Trust section**: Certificates, media coverage, partner brands, achievements
-
-## Phase 8 — Security & Polish
-**Priority: Low-Medium | Effort: Medium**
-
-1. **reCAPTCHA** on all public forms
-2. **Role-based admin access** (multiple admin roles)
-3. **Data export to Excel** from admin panel
-4. **Email/SMS notifications** for bookings and orders
-
----
-
-## Recommended Approach
-
-Given the scale, I suggest we **start with Phase 1** (new pages + navigation + blog/career/contact system). This gives the site a complete feel while building on the existing foundation. Each subsequent phase can be tackled one at a time.
-
-**Which phase would you like to start with?**
+<lov-ask
+  question="For the unique-code livestock booking, what should happen after a cow/goat is booked?"
+  option-1="Mark as Reserved (still visible but disabled) until admin confirms payment, then mark Sold"
+  option-2="Immediately hide from listing once booking is placed (admin can re-list if cancelled)"
+></lov-ask>
+</lov-actions>
 
