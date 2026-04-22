@@ -5,35 +5,42 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCart } from "@/contexts/CartContext";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ShoppingCart, Phone, CheckCircle, Truck, Shield, Heart, Award, Loader2, CalendarCheck, Zap } from "lucide-react";
+import { ShoppingCart, Phone, CheckCircle, Truck, Shield, Heart, Award, Loader2, CalendarCheck, Zap, Lock } from "lucide-react";
 import { useAgroProducts, type DbAgroProduct } from "@/hooks/usePublicData";
 import { supabase } from "@/integrations/supabase/client";
 
-type FilterKey = "all" | "cow" | "goat" | "chicken" | "duck" | "organic";
-
-const LIVESTOCK = ["cow", "goat"];
+const QURBANI_LABELS: Record<string, string> = {
+  cow: "🐄 Cow",
+  goat: "🐐 Goat",
+  buffalo: "🐃 Buffalo (Mohish)",
+  duck: "🦆 Duck",
+};
 
 const AgroProducts = () => {
-  const [filter, setFilter] = useState<FilterKey>("all");
   const { addToCart } = useCart();
   const navigate = useNavigate();
   const { products: agroProducts, loading } = useAgroProducts();
-  const filtered = filter === "all" ? agroProducts : agroProducts.filter((p) => p.category === filter);
 
-  // Booking dialog state for cow/goat
+  const qurbani = agroProducts.filter((p) => p.subcategory === "qurbani");
+  const poultry = agroProducts.filter((p) => p.subcategory === "poultry");
+  const fruits = agroProducts.filter((p) => p.subcategory === "fruit");
+  const vegetables = agroProducts.filter((p) => p.subcategory === "vegetable");
+
   const [bookingProduct, setBookingProduct] = useState<DbAgroProduct | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", address: "" });
+  const [form, setForm] = useState({ name: "", phone: "", address: "", confirmCode: "" });
 
   const handleAddToCart = (p: DbAgroProduct) => {
     addToCart({
       id: p.id,
       name: p.name,
-      category: p.category as "cow" | "goat",
+      category: p.category as any,
       price: p.price,
       image: p.image || "",
       images: p.images || [],
@@ -51,41 +58,132 @@ const AgroProducts = () => {
     navigate("/agro/cart");
   };
 
-  const handleSubmitBooking = async () => {
+  const submitBooking = async () => {
     if (!bookingProduct) return;
-    if (!form.name || !form.phone) {
-      toast.error("Please enter name and phone number");
+    if (!form.name || !form.phone) { toast.error("Please enter name and phone"); return; }
+    if (bookingProduct.unique_code && form.confirmCode.trim().toUpperCase() !== bookingProduct.unique_code.toUpperCase()) {
+      toast.error(`Please confirm the unique code: ${bookingProduct.unique_code}`);
       return;
     }
     setSubmitting(true);
-    const { error } = await supabase.from("bookings").insert({
+    const { error: bookErr } = await supabase.from("bookings").insert({
       type: "agro",
       item_id: bookingProduct.id,
-      item_name: bookingProduct.name,
+      item_name: `${bookingProduct.name} (${bookingProduct.unique_code || "—"})`,
       guest_name: form.name,
       phone: form.phone,
-      email: form.address, // reusing email field for delivery address note
+      email: form.address,
       total_price: bookingProduct.price,
       status: "pending",
+      unique_code: bookingProduct.unique_code,
     });
-    setSubmitting(false);
-    if (error) {
-      toast.error("Booking failed, please try again");
+    if (bookErr) {
+      setSubmitting(false);
+      toast.error("Booking failed: " + bookErr.message);
       return;
     }
-    toast.success("Booking confirmed! We'll contact you shortly.");
+    // Mark animal as reserved
+    await supabase.from("agro_products").update({ status: "reserved" }).eq("id", bookingProduct.id);
+    setSubmitting(false);
+    toast.success(`Booked! Code ${bookingProduct.unique_code} reserved for you.`);
     setBookingProduct(null);
-    setForm({ name: "", phone: "", address: "" });
+    setForm({ name: "", phone: "", address: "", confirmCode: "" });
+    // Reload to update statuses
+    setTimeout(() => window.location.reload(), 1200);
   };
 
-  const filters: { key: FilterKey; label: string }[] = [
-    { key: "all", label: "🐾 All" },
-    { key: "cow", label: "🐄 Cows" },
-    { key: "goat", label: "🐐 Goats" },
-    { key: "chicken", label: "🐔 Chicken" },
-    { key: "duck", label: "🦆 Duck" },
-    { key: "organic", label: "🌿 Organic" },
-  ];
+  const renderQurbaniCard = (p: DbAgroProduct) => {
+    const isReserved = p.status === "reserved" || p.status === "sold";
+    return (
+      <Card key={p.id} className="overflow-hidden hover:shadow-xl transition-all group flex flex-col">
+        <div className="overflow-hidden relative">
+          {p.image && <img src={p.image} alt={p.name} className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />}
+          <span className="absolute top-3 left-3 text-xs font-bold bg-secondary text-secondary-foreground px-3 py-1 rounded-full uppercase">{p.category}</span>
+          {p.unique_code && (
+            <span className="absolute top-3 right-3 text-xs font-bold bg-primary text-primary-foreground px-3 py-1 rounded-full font-mono shadow-lg">
+              <Lock className="h-3 w-3 inline mr-1" />{p.unique_code}
+            </span>
+          )}
+          {isReserved && (
+            <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
+              <Badge variant="destructive" className="text-base px-4 py-2 uppercase">{p.status === "sold" ? "Sold" : "Reserved"}</Badge>
+            </div>
+          )}
+        </div>
+        <CardContent className="p-6 flex-1 flex flex-col">
+          <h3 className="text-xl font-semibold mt-1 mb-1">{p.name}</h3>
+          <p className="text-sm text-muted-foreground mb-1">{[p.breed, p.weight, p.age].filter(Boolean).join(" • ")}</p>
+          {p.health && (
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-3">
+              <CheckCircle className="h-3.5 w-3.5 text-secondary" /> {p.health}
+            </div>
+          )}
+          <p className="text-muted-foreground text-sm mb-4 line-clamp-2">{p.description}</p>
+          <div className="mt-auto pt-3 border-t">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-secondary font-bold text-xl">৳{p.price.toLocaleString()}</span>
+              <Link to={`/agro/${p.id}`} className="text-xs text-muted-foreground hover:text-secondary underline">Details</Link>
+            </div>
+            <Button
+              className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90"
+              onClick={() => setBookingProduct(p)}
+              disabled={isReserved}
+            >
+              <CalendarCheck className="h-4 w-4 mr-2" /> {isReserved ? "Unavailable" : `Book ${p.unique_code || "Now"}`}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
+
+  const renderShopCard = (p: DbAgroProduct) => (
+    <Card key={p.id} className="overflow-hidden hover:shadow-xl transition-all group flex flex-col">
+      <div className="overflow-hidden relative">
+        {p.image && <img src={p.image} alt={p.name} className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />}
+        <span className="absolute top-3 left-3 text-xs font-bold bg-secondary text-secondary-foreground px-3 py-1 rounded-full uppercase">{p.category}</span>
+      </div>
+      <CardContent className="p-6 flex-1 flex flex-col">
+        <h3 className="text-xl font-semibold mt-1 mb-1">{p.name}</h3>
+        <p className="text-sm text-muted-foreground mb-1">{[p.breed, p.weight].filter(Boolean).join(" • ")}</p>
+        <p className="text-muted-foreground text-sm mb-4 line-clamp-2">{p.description}</p>
+        <div className="mt-auto pt-3 border-t">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-secondary font-bold text-xl">৳{p.price.toLocaleString()}</span>
+            <Link to={`/agro/${p.id}`} className="text-xs text-muted-foreground hover:text-secondary underline">Details</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" size="sm" onClick={() => handleAddToCart(p)}>
+              <ShoppingCart className="h-4 w-4 mr-1" /> Cart
+            </Button>
+            <Button size="sm" className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => handleBuyNow(p)}>
+              <Zap className="h-4 w-4 mr-1" /> Buy Now
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  const QurbaniGroup = ({ items }: { items: DbAgroProduct[] }) => {
+    if (items.length === 0) return null;
+    const grouped = items.reduce<Record<string, DbAgroProduct[]>>((acc, p) => {
+      (acc[p.category] = acc[p.category] || []).push(p);
+      return acc;
+    }, {});
+    return (
+      <div className="space-y-10">
+        {Object.entries(grouped).map(([cat, list]) => (
+          <div key={cat}>
+            <h3 className="text-2xl font-bold font-serif mb-4">{QURBANI_LABELS[cat] || cat}</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {list.map(renderQurbaniCard)}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen pt-16">
@@ -94,8 +192,8 @@ const AgroProducts = () => {
         <div className="absolute inset-0 bg-primary/65" />
         <div className="relative z-10 text-center text-primary-foreground px-4 max-w-3xl">
           <p className="text-secondary uppercase tracking-widest text-sm mb-3 font-medium">Captain Agro Farm</p>
-          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-3">Premium Livestock & Organic Foods</h1>
-          <p className="text-lg text-primary-foreground/80">Farm-fresh livestock, deshi chicken, duck, and 100% organic foods — delivered to your door</p>
+          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-3">Premium Livestock & Organic Produce</h1>
+          <p className="text-lg text-primary-foreground/80">Each Qurbani animal has a unique code — your booking locks that exact animal for you.</p>
         </div>
       </section>
 
@@ -121,94 +219,45 @@ const AgroProducts = () => {
       </section>
 
       <section className="py-12 px-4">
-        <div className="container mx-auto max-w-4xl text-center">
-          <h2 className="text-3xl font-bold font-serif mb-4">Welcome to Captain Agro Farm</h2>
-          <p className="text-muted-foreground leading-relaxed">
-            Captain Agro Farm is your trusted source for premium, healthy livestock and organic foods in Bangladesh.
-            Cows and goats can be booked directly for delivery, while our deshi chicken, duck, and organic foods can be added to your cart for instant checkout.
-          </p>
-        </div>
-      </section>
-
-      <section className="pb-16 px-4">
-        <div className="container mx-auto">
-          <div className="flex flex-wrap justify-center gap-2 mb-8">
-            {filters.map((f) => (
-              <Button key={f.key} variant={filter === f.key ? "default" : "outline"} size="sm" onClick={() => setFilter(f.key)} className={filter === f.key ? "bg-secondary text-secondary-foreground" : ""}>
-                {f.label}
-              </Button>
-            ))}
-          </div>
-
+        <div className="container mx-auto max-w-6xl">
           {loading ? (
             <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filtered.map((p) => {
-                const isLivestock = LIVESTOCK.includes(p.category);
-                return (
-                  <Card key={p.id} className="overflow-hidden hover:shadow-xl transition-all group flex flex-col">
-                    <div className="overflow-hidden relative">
-                      {p.image && <img src={p.image} alt={p.name} className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />}
-                      <span className="absolute top-3 left-3 text-xs font-bold bg-secondary text-secondary-foreground px-3 py-1 rounded-full uppercase">{p.category}</span>
-                    </div>
-                    <CardContent className="p-6 flex-1 flex flex-col">
-                      <h3 className="text-xl font-semibold mt-1 mb-1">{p.name}</h3>
-                      <p className="text-sm text-muted-foreground mb-1">
-                        {[p.breed, p.weight, p.age].filter(Boolean).join(" • ")}
-                      </p>
-                      {p.health && (
-                        <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-3">
-                          <CheckCircle className="h-3.5 w-3.5 text-secondary" /> {p.health}
-                        </div>
-                      )}
-                      <p className="text-muted-foreground text-sm mb-4 line-clamp-2">{p.description}</p>
-                      <div className="mt-auto pt-3 border-t">
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="text-secondary font-bold text-xl">৳{p.price.toLocaleString()}</span>
-                          <Link to={`/agro/${p.id}`} className="text-xs text-muted-foreground hover:text-secondary underline">Details</Link>
-                        </div>
-                        {isLivestock ? (
-                          <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => setBookingProduct(p)}>
-                            <CalendarCheck className="h-4 w-4 mr-2" /> Book Now
-                          </Button>
-                        ) : (
-                          <div className="grid grid-cols-2 gap-2">
-                            <Button variant="outline" size="sm" onClick={() => handleAddToCart(p)}>
-                              <ShoppingCart className="h-4 w-4 mr-1" /> Cart
-                            </Button>
-                            <Button size="sm" className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => handleBuyNow(p)}>
-                              <Zap className="h-4 w-4 mr-1" /> Buy Now
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
+            <Tabs defaultValue="qurbani" className="w-full">
+              <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-4 mb-10">
+                <TabsTrigger value="qurbani">🕌 Qurbani</TabsTrigger>
+                <TabsTrigger value="poultry">🐔 Poultry</TabsTrigger>
+                <TabsTrigger value="fruit">🍌 Fruits</TabsTrigger>
+                <TabsTrigger value="vegetable">🥬 Vegetables</TabsTrigger>
+              </TabsList>
 
-      <section className="py-16 px-4 bg-muted/30">
-        <div className="container mx-auto">
-          <h2 className="text-3xl font-bold font-serif text-center mb-10">How to Order</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-            {[
-              { step: "01", title: "Browse", desc: "Browse livestock, poultry, and organic foods" },
-              { step: "02", title: "Book or Cart", desc: "Book Now for cows/goats, Add to Cart for others" },
-              { step: "03", title: "Checkout", desc: "Choose bKash, Nagad, or Cash on Delivery" },
-              { step: "04", title: "Delivery", desc: "We deliver to your doorstep across Bangladesh" },
-            ].map((s) => (
-              <div key={s.step} className="text-center">
-                <div className="h-14 w-14 rounded-full bg-secondary text-secondary-foreground font-bold text-lg flex items-center justify-center mx-auto mb-3">{s.step}</div>
-                <h4 className="font-semibold mb-1">{s.title}</h4>
-                <p className="text-xs text-muted-foreground">{s.desc}</p>
-              </div>
-            ))}
-          </div>
+              <TabsContent value="qurbani">
+                <div className="bg-secondary/5 border border-secondary/20 rounded-lg p-4 mb-6 text-sm text-center">
+                  <Lock className="h-4 w-4 inline mr-1 text-secondary" />
+                  Each animal has a unique code (e.g. <span className="font-mono">COW-001</span>). Booking locks that specific animal for you.
+                </div>
+                {qurbani.length === 0 ? <p className="text-center text-muted-foreground py-8">No livestock available right now.</p> : <QurbaniGroup items={qurbani} />}
+              </TabsContent>
+
+              <TabsContent value="poultry">
+                {poultry.length === 0 ? <p className="text-center text-muted-foreground py-8">No poultry available right now.</p> : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{poultry.map(renderShopCard)}</div>
+                )}
+              </TabsContent>
+
+              <TabsContent value="fruit">
+                {fruits.length === 0 ? <p className="text-center text-muted-foreground py-8">No fruits available right now.</p> : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{fruits.map(renderShopCard)}</div>
+                )}
+              </TabsContent>
+
+              <TabsContent value="vegetable">
+                {vegetables.length === 0 ? <p className="text-center text-muted-foreground py-8">No vegetables available right now.</p> : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{vegetables.map(renderShopCard)}</div>
+                )}
+              </TabsContent>
+            </Tabs>
+          )}
         </div>
       </section>
 
@@ -226,32 +275,38 @@ const AgroProducts = () => {
         </div>
       </section>
 
-      {/* Booking dialog for cow/goat */}
+      {/* Booking dialog with unique code lock */}
       <Dialog open={!!bookingProduct} onOpenChange={(o) => !o && setBookingProduct(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Book {bookingProduct?.name}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              Book {bookingProduct?.name}
+              {bookingProduct?.unique_code && <Badge className="font-mono">{bookingProduct.unique_code}</Badge>}
+            </DialogTitle>
             <DialogDescription>
-              Enter your details — we'll contact you shortly to confirm. Price: ৳{bookingProduct?.price.toLocaleString()}
+              Price: ৳{bookingProduct?.price.toLocaleString()} — once confirmed this animal is reserved exclusively for you.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <div>
-              <Label htmlFor="b-name">Full Name *</Label>
-              <Input id="b-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            </div>
-            <div>
-              <Label htmlFor="b-phone">Phone *</Label>
-              <Input id="b-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            </div>
-            <div>
-              <Label htmlFor="b-addr">Delivery Address / Notes</Label>
-              <Textarea id="b-addr" rows={2} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-            </div>
+            <div><Label>Full Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+            <div><Label>Phone *</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+            <div><Label>Delivery Address / Notes</Label><Textarea rows={2} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
+            {bookingProduct?.unique_code && (
+              <div>
+                <Label className="flex items-center gap-1"><Lock className="h-3 w-3" /> Confirm Unique Code *</Label>
+                <Input
+                  placeholder={`Type ${bookingProduct.unique_code}`}
+                  value={form.confirmCode}
+                  onChange={(e) => setForm({ ...form, confirmCode: e.target.value })}
+                  className="font-mono"
+                />
+                <p className="text-xs text-muted-foreground mt-1">Type the code above to confirm you're booking this exact animal.</p>
+              </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setBookingProduct(null)}>Cancel</Button>
-            <Button onClick={handleSubmitBooking} disabled={submitting} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+            <Button onClick={submitBooking} disabled={submitting} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm Booking"}
             </Button>
           </DialogFooter>
