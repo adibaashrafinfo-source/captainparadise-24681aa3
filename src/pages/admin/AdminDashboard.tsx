@@ -92,8 +92,10 @@ const AdminDashboard = () => {
   const [jobApplications, setJobApplications] = useState<any[]>([]);
   const [contactInquiries, setContactInquiries] = useState<any[]>([]);
   const [plots, setPlots] = useState<any[]>([]);
+  const [kingdomItems, setKingdomItems] = useState<any[]>([]);
   const propertyInquiries = dbBookings.filter((b: any) => b.type === "property");
   const resortBookings = dbBookings.filter((b: any) => b.type === "resort");
+  const kingdomBookings = dbBookings.filter((b: any) => b.type === "kingdom");
 
   // Blog/Job/Plot dialog states
   const [blogDialogOpen, setBlogDialogOpen] = useState(false);
