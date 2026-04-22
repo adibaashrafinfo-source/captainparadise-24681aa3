@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { projectInfo, testimonials } from "@/data/mockData";
-import { Star, Trees, ShoppingBag, Shield, Heart, Award, Loader2, Ferris, Castle, MapPin, ArrowRight } from "lucide-react";
+import { testimonials } from "@/data/mockData";
+import { Star, Trees, ShoppingBag, Shield, Heart, Award, Loader2, Castle, MapPin, ArrowRight } from "lucide-react";
 import HeroSlider from "@/components/HeroSlider";
 import { useResortPackages, useAgroProducts, useKingdomAttractions } from "@/hooks/usePublicData";
 
