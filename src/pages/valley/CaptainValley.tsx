@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MapPin, Search, Filter, TreePine, Home, Ruler, Loader2 } from "lucide-react";
+import valleyAerial from "@/assets/valley-aerial.jpg";
 
 const statusColors: Record<string, string> = {
   available: "bg-green-100 text-green-800",
@@ -46,13 +47,30 @@ const CaptainValley = () => {
   return (
     <div className="min-h-screen pt-16">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-primary via-primary/95 to-primary/90 text-primary-foreground py-20">
-        <div className="container mx-auto px-4 text-center">
-          <Badge className="bg-secondary/20 text-secondary mb-4">🏡 Housing Society</Badge>
-          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">Captain Valley</h1>
-          <p className="text-primary-foreground/70 max-w-2xl mx-auto text-lg">
+      <section className="relative text-primary-foreground py-24 overflow-hidden">
+        <img src={valleyAerial} alt="Captain Valley aerial view" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 gradient-luxe opacity-90" />
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <Badge className="bg-secondary/20 text-secondary mb-4 border-secondary/30">🏡 Housing Society</Badge>
+          <h1 className="text-4xl md:text-6xl font-bold font-serif mb-4">Captain <span className="text-gradient-gold">Valley</span></h1>
+          <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
             Your dream home in the lap of nature. Plots from 2.5 to 20 Katha — booking, investment and PWT (Plot With Title) services.
           </p>
+        </div>
+      </section>
+
+      {/* Visual showcase */}
+      <section className="py-12 px-4">
+        <div className="container mx-auto max-w-6xl">
+          <div className="relative rounded-2xl overflow-hidden shadow-elegant group">
+            <img src={valleyAerial} alt="Captain Valley housing society aerial drone view" className="w-full h-72 md:h-[28rem] object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-8 text-primary-foreground">
+              <span className="gold-chip mb-2">AI Aerial Preview</span>
+              <h2 className="text-2xl md:text-3xl font-bold font-serif">Live the Premium Lifestyle</h2>
+              <p className="text-primary-foreground/80 max-w-xl text-sm md:text-base">Spacious plots, lush greenery, gated security and modern infrastructure — all in one place.</p>
+            </div>
+          </div>
         </div>
       </section>
 

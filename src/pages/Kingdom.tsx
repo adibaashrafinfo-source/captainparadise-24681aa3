@@ -12,6 +12,21 @@ import { toast } from "sonner";
 import { useKingdomAttractions, type DbKingdomAttraction } from "@/hooks/usePublicData";
 import { supabase } from "@/integrations/supabase/client";
 import { projectInfo } from "@/data/mockData";
+import ticketsImg from "@/assets/kingdom-tickets.jpg";
+import ridesImg from "@/assets/kingdom-rides.jpg";
+import attractionsImg from "@/assets/kingdom-attractions.jpg";
+
+const TabHeader = ({ image, title, desc }: { image: string; title: string; desc: string }) => (
+  <div className="relative h-48 md:h-56 rounded-2xl overflow-hidden mb-8 shadow-elegant">
+    <img src={image} alt={title} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+    <div className="absolute inset-0 bg-gradient-to-r from-primary/85 via-primary/50 to-transparent" />
+    <div className="relative z-10 h-full flex flex-col justify-center px-8 max-w-xl text-primary-foreground">
+      <span className="gold-chip mb-2 w-fit">AI Showcase</span>
+      <h3 className="text-2xl md:text-3xl font-bold font-serif mb-1">{title}</h3>
+      <p className="text-sm text-primary-foreground/80">{desc}</p>
+    </div>
+  </div>
+);
 
 const Kingdom = () => {
   const { attractions, loading } = useKingdomAttractions();
@@ -104,6 +119,7 @@ const Kingdom = () => {
               </TabsList>
 
               <TabsContent value="tickets">
+                <TabHeader image={ticketsImg} title="Premium Tickets & VIP Passes" desc="Exclusive day passes, family bundles and VIP access — book online and skip the queue." />
                 {tickets.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8">No ticket packages available right now.</p>
                 ) : (
@@ -129,6 +145,7 @@ const Kingdom = () => {
               </TabsContent>
 
               <TabsContent value="rides">
+                <TabHeader image={ridesImg} title="Thrilling Rides & Roller Coasters" desc="From sky-high ferris wheels to adrenaline-pumping coasters — experience the thrill at Captain Kingdom." />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {rides.map((r) => (
                     <Card key={r.id} className="overflow-hidden hover:shadow-lg transition-all">
@@ -144,6 +161,7 @@ const Kingdom = () => {
               </TabsContent>
 
               <TabsContent value="attractions">
+                <TabHeader image={attractionsImg} title="Magical Attractions & Live Shows" desc="Fountains, fairy-tale castles, illuminated nights and unforgettable family attractions." />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {others.map((a) => (
                     <Card key={a.id} className="overflow-hidden hover:shadow-lg transition-all">
