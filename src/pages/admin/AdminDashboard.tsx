@@ -92,8 +92,10 @@ const AdminDashboard = () => {
   const [jobApplications, setJobApplications] = useState<any[]>([]);
   const [contactInquiries, setContactInquiries] = useState<any[]>([]);
   const [plots, setPlots] = useState<any[]>([]);
+  const [kingdomItems, setKingdomItems] = useState<any[]>([]);
   const propertyInquiries = dbBookings.filter((b: any) => b.type === "property");
   const resortBookings = dbBookings.filter((b: any) => b.type === "resort");
+  const kingdomBookings = dbBookings.filter((b: any) => b.type === "kingdom");
 
   // Blog/Job/Plot dialog states
   const [blogDialogOpen, setBlogDialogOpen] = useState(false);
@@ -120,11 +122,15 @@ const AdminDashboard = () => {
   // Forms
   const emptyUnitForm = { name: "", size: "1,600 sft", price: "2700000", beds: "3", living: "1", dining: "1", kitchen: "1", toilets: "3", balconies: "3", description: "", floorPlan: "" };
   const emptyPkgForm = { name: "", type: "day", price: "", duration: "", maxGuests: "10", description: "", includes: "", image: "" };
-  const emptyProdForm = { name: "", category: "cow", price: "", weight: "", age: "", breed: "", health: "", description: "", image: "" };
+  const emptyProdForm = { name: "", category: "cow", subcategory: "qurbani", unique_code: "", status: "available", price: "", weight: "", age: "", breed: "", health: "", description: "", image: "" };
+  const emptyKingdomForm = { name: "", type: "ride", price: "0", description: "", image: "" };
 
   const [unitForm, setUnitForm] = useState(emptyUnitForm);
   const [pkgForm, setPkgForm] = useState(emptyPkgForm);
   const [prodForm, setProdForm] = useState(emptyProdForm);
+  const [kingdomForm, setKingdomForm] = useState(emptyKingdomForm);
+  const [kingdomDialogOpen, setKingdomDialogOpen] = useState(false);
+  const [editingKingdom, setEditingKingdom] = useState<any>(null);
 
   // Settings state
   const [settings, setSettings] = useState({
@@ -250,15 +256,17 @@ const AdminDashboard = () => {
 
   // ====== PRODUCT CRUD ======
   const openAddProd = () => { setEditingProd(null); setProdForm(emptyProdForm); setProdDialogOpen(true); };
-  const openEditProd = (p: DbAgroProduct) => {
+  const openEditProd = (p: any) => {
     setEditingProd(p);
-    setProdForm({ name: p.name, category: p.category, price: String(p.price), weight: p.weight || "", age: p.age || "", breed: p.breed || "", health: p.health || "", description: p.description || "", image: p.image || "" });
+    setProdForm({ name: p.name, category: p.category, subcategory: p.subcategory || "qurbani", unique_code: p.unique_code || "", status: p.status || "available", price: String(p.price), weight: p.weight || "", age: p.age || "", breed: p.breed || "", health: p.health || "", description: p.description || "", image: p.image || "" });
     setProdDialogOpen(true);
   };
   const saveProd = async () => {
-    if (!prodForm.name || !prodForm.price) { toast.error("নাম ও প্রাইস দিন"); return; }
-    const payload = {
-      name: prodForm.name, category: prodForm.category, price: Number(prodForm.price),
+    if (!prodForm.name || !prodForm.price) { toast.error("Name and price required"); return; }
+    const payload: any = {
+      name: prodForm.name, category: prodForm.category, subcategory: prodForm.subcategory,
+      unique_code: prodForm.unique_code || null, status: prodForm.status,
+      price: Number(prodForm.price),
       weight: prodForm.weight, age: prodForm.age, breed: prodForm.breed, health: prodForm.health,
       description: prodForm.description,
       image: prodForm.image || null,

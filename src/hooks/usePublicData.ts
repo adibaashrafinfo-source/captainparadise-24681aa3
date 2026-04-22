@@ -35,6 +35,9 @@ export interface DbAgroProduct {
   id: string;
   name: string;
   category: string;
+  subcategory: string;
+  unique_code: string | null;
+  status: string;
   price: number;
   image: string | null;
   images: string[] | null;
@@ -43,6 +46,17 @@ export interface DbAgroProduct {
   age: string | null;
   breed: string | null;
   health: string | null;
+  sort_order: number;
+}
+
+export interface DbKingdomAttraction {
+  id: string;
+  name: string;
+  description: string | null;
+  type: string;
+  price: number;
+  image: string | null;
+  images: string[] | null;
   sort_order: number;
 }
 
@@ -80,4 +94,16 @@ export function useAgroProducts() {
     });
   }, []);
   return { products: data, loading };
+}
+
+export function useKingdomAttractions() {
+  const [data, setData] = useState<DbKingdomAttraction[]>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    supabase.from("kingdom_attractions").select("*").order("sort_order").then(({ data }) => {
+      if (data) setData(data as DbKingdomAttraction[]);
+      setLoading(false);
+    });
+  }, []);
+  return { attractions: data, loading };
 }

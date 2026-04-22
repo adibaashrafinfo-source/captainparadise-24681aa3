@@ -21,6 +21,8 @@ import PropertyOverview from "./pages/property/PropertyOverview";
 import PropertyUnitDetail from "./pages/property/PropertyUnitDetail";
 import ResortOverview from "./pages/resort/ResortOverview";
 import ResortPackageDetail from "./pages/resort/ResortPackageDetail";
+import BookingFacilities from "./pages/resort/BookingFacilities";
+import Kingdom from "./pages/Kingdom";
 import AgroProducts from "./pages/agro/AgroProducts";
 import AgroProductDetail from "./pages/agro/AgroProductDetail";
 import Cart from "./pages/agro/Cart";
@@ -58,7 +60,9 @@ const App = () => (
                 <Route path="/property" element={<PropertyOverview />} />
                 <Route path="/property/:id" element={<PropertyUnitDetail />} />
                 <Route path="/resort" element={<ResortOverview />} />
+                <Route path="/resort/booking" element={<BookingFacilities />} />
                 <Route path="/resort/:id" element={<ResortPackageDetail />} />
+                <Route path="/kingdom" element={<Kingdom />} />
                 <Route path="/agro" element={<AgroProducts />} />
                 <Route path="/agro/cart" element={<Cart />} />
                 <Route path="/agro/checkout" element={<Checkout />} />

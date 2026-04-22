@@ -40,18 +40,38 @@ const CaptainValley = () => {
     });
   }, [plots, sizeFilter, statusFilter, typeFilter, search]);
 
-  const uniqueSizes = [...new Set(plots.map((p: any) => String(p.size_katha)))].sort((a, b) => Number(a) - Number(b));
+  const ALLOWED_SIZES = ["2.5", "3", "5", "10", "20"];
+  const uniqueSizes = ALLOWED_SIZES.filter((s) => plots.some((p: any) => String(p.size_katha) === s));
 
   return (
     <div className="min-h-screen pt-16">
       {/* Hero */}
       <section className="bg-gradient-to-br from-primary via-primary/95 to-primary/90 text-primary-foreground py-20">
         <div className="container mx-auto px-4 text-center">
-          <Badge className="bg-secondary/20 text-secondary mb-4">🏡 Housing Project</Badge>
+          <Badge className="bg-secondary/20 text-secondary mb-4">🏡 Housing Society</Badge>
           <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">Captain Valley</h1>
           <p className="text-primary-foreground/70 max-w-2xl mx-auto text-lg">
-            Your dream home in the lap of nature. Choose from a variety of plot sizes and build your own residence the way you envision it.
+            Your dream home in the lap of nature. Plots from 2.5 to 20 Katha — booking, investment and PWT (Plot With Title) services.
           </p>
+        </div>
+      </section>
+
+      {/* Three offerings per PDF */}
+      <section className="py-12">
+        <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl">
+          {[
+            { title: "Plot Booking", desc: "Browse and reserve your dream plot — 2.5 to 20 katha sizes available.", cta: "Browse Plots Below" },
+            { title: "Invest in Plot", desc: "Secure long-term land investment with assured appreciation. Speak to our investment advisor.", cta: "Inquire About Investment" },
+            { title: "PWT Booking", desc: "Plot With Title — full registration and title transfer service handled end-to-end.", cta: "Inquire About PWT" },
+          ].map((item) => (
+            <Card key={item.title} className="text-center hover:shadow-lg transition-shadow border-secondary/20">
+              <CardContent className="p-6">
+                <h3 className="font-semibold text-lg font-serif mb-2">{item.title}</h3>
+                <p className="text-sm text-muted-foreground mb-4">{item.desc}</p>
+                <Button asChild variant="outline" size="sm"><a href="/contact">{item.cta}</a></Button>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </section>
 
