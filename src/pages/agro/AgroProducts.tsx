@@ -224,14 +224,51 @@ const AgroProducts = () => {
           {loading ? (
             <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
           ) : (
-            <Tabs defaultValue="qurbani" className="w-full">
-              <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-2 md:grid-cols-5 mb-10 h-auto">
+            <Tabs defaultValue="all" className="w-full">
+              <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-3 md:grid-cols-6 mb-10 h-auto">
+                <TabsTrigger value="all">✨ All</TabsTrigger>
                 <TabsTrigger value="qurbani">🕌 Qurbani</TabsTrigger>
                 <TabsTrigger value="poultry">🐔 Poultry</TabsTrigger>
                 <TabsTrigger value="fruit">🍌 Fruits</TabsTrigger>
                 <TabsTrigger value="vegetable">🥬 Vegetables</TabsTrigger>
                 <TabsTrigger value="organic">🌿 Organic</TabsTrigger>
               </TabsList>
+
+              <TabsContent value="all" className="space-y-12">
+                {qurbani.length > 0 && (
+                  <div>
+                    <h2 className="text-2xl font-bold font-serif mb-4">🕌 Qurbani Livestock</h2>
+                    <div className="bg-secondary/5 border border-secondary/20 rounded-lg p-3 mb-4 text-xs text-center">
+                      <Lock className="h-3 w-3 inline mr-1 text-secondary" /> Each animal has a unique code — booking locks that specific animal for you.
+                    </div>
+                    <QurbaniGroup items={qurbani} />
+                  </div>
+                )}
+                {poultry.length > 0 && (
+                  <div>
+                    <h2 className="text-2xl font-bold font-serif mb-4">🐔 Poultry</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{poultry.map(renderShopCard)}</div>
+                  </div>
+                )}
+                {fruits.length > 0 && (
+                  <div>
+                    <h2 className="text-2xl font-bold font-serif mb-4">🍌 Fruits</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{fruits.map(renderShopCard)}</div>
+                  </div>
+                )}
+                {vegetables.length > 0 && (
+                  <div>
+                    <h2 className="text-2xl font-bold font-serif mb-4">🥬 Vegetables</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{vegetables.map(renderShopCard)}</div>
+                  </div>
+                )}
+                {organic.length > 0 && (
+                  <div>
+                    <h2 className="text-2xl font-bold font-serif mb-4">🌿 Organic</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{organic.map(renderShopCard)}</div>
+                  </div>
+                )}
+              </TabsContent>
 
               <TabsContent value="qurbani">
                 <div className="bg-secondary/5 border border-secondary/20 rounded-lg p-4 mb-6 text-sm text-center">
