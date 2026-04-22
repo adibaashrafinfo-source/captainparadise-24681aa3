@@ -31,6 +31,7 @@ const AgroProducts = () => {
   const poultry = agroProducts.filter((p) => p.subcategory === "poultry");
   const fruits = agroProducts.filter((p) => p.subcategory === "fruit");
   const vegetables = agroProducts.filter((p) => p.subcategory === "vegetable");
+  const organic = agroProducts.filter((p) => p.subcategory === "organic");
 
   const [bookingProduct, setBookingProduct] = useState<DbAgroProduct | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -224,11 +225,12 @@ const AgroProducts = () => {
             <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
           ) : (
             <Tabs defaultValue="qurbani" className="w-full">
-              <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-4 mb-10">
+              <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-2 md:grid-cols-5 mb-10 h-auto">
                 <TabsTrigger value="qurbani">🕌 Qurbani</TabsTrigger>
                 <TabsTrigger value="poultry">🐔 Poultry</TabsTrigger>
                 <TabsTrigger value="fruit">🍌 Fruits</TabsTrigger>
                 <TabsTrigger value="vegetable">🥬 Vegetables</TabsTrigger>
+                <TabsTrigger value="organic">🌿 Organic</TabsTrigger>
               </TabsList>
 
               <TabsContent value="qurbani">
@@ -254,6 +256,12 @@ const AgroProducts = () => {
               <TabsContent value="vegetable">
                 {vegetables.length === 0 ? <p className="text-center text-muted-foreground py-8">No vegetables available right now.</p> : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{vegetables.map(renderShopCard)}</div>
+                )}
+              </TabsContent>
+
+              <TabsContent value="organic">
+                {organic.length === 0 ? <p className="text-center text-muted-foreground py-8">No organic products available right now.</p> : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{organic.map(renderShopCard)}</div>
                 )}
               </TabsContent>
             </Tabs>
