@@ -2,22 +2,27 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, ArrowLeft, Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CalendarIcon, ArrowLeft, Loader2, CalendarCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useResortPackages } from "@/hooks/usePublicData";
+import { useAuth } from "@/hooks/useAuth";
 
 const ResortPackageDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { packages, loading } = useResortPackages();
   const pkg = packages.find((p) => p.id === id);
+  const { user } = useAuth();
 
+  const [open, setOpen] = useState(false);
   const [date, setDate] = useState<Date>();
   const [guests, setGuests] = useState(1);
   const [name, setName] = useState("");
@@ -25,30 +30,54 @@ const ResortPackageDetail = () => {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // Prefill from logged-in user / profile
+  useEffect(() => {
+    if (!user) return;
+    setEmail((prev) => prev || user.email || "");
+    (async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (data?.display_name) setName((prev) => prev || data.display_name || "");
+    })();
+  }, [user]);
+
   if (loading) return <div className="min-h-screen flex items-center justify-center pt-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!pkg) return <div className="pt-24 text-center">Package not found. <Link to="/resort" className="text-secondary underline">Back</Link></div>;
 
   const total = pkg.price * guests;
 
   const handleBook = async () => {
-    if (!date || !name || !phone) { toast.error("Please fill all required fields"); return; }
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedEmail = email.trim();
+    if (!date) { toast.error("Please pick a date"); return; }
+    if (!trimmedName || trimmedName.length > 100) { toast.error("Please enter a valid name"); return; }
+    if (!/^[0-9+\-\s()]{6,20}$/.test(trimmedPhone)) { toast.error("Please enter a valid phone number"); return; }
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) { toast.error("Please enter a valid email"); return; }
+    if (guests < 1 || guests > pkg.max_guests) { toast.error(`Guests must be 1 - ${pkg.max_guests}`); return; }
+
     setSubmitting(true);
     try {
       const { error } = await supabase.from("bookings").insert({
         type: "resort",
         item_id: pkg.id,
         item_name: pkg.name,
-        guest_name: name,
-        phone,
-        email: email || null,
+        guest_name: trimmedName,
+        phone: trimmedPhone,
+        email: trimmedEmail || null,
         check_in: format(date, "yyyy-MM-dd"),
         check_out: format(date, "yyyy-MM-dd"),
         guests,
         total_price: total,
         status: "confirmed",
+        user_id: user?.id ?? null,
       });
       if (error) throw error;
       toast.success("Resort booking confirmed!");
+      setOpen(false);
       navigate("/resort");
     } catch (err) {
       console.error(err);
@@ -82,35 +111,78 @@ const ResortPackageDetail = () => {
           </div>
 
           <Card className="h-fit sticky top-24">
-            <CardContent className="p-6 space-y-3">
+            <CardContent className="p-6 space-y-4">
               <h3 className="text-xl font-semibold">Book This Package</h3>
-              <p className="text-2xl font-bold text-secondary">৳{pkg.price.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/person</span></p>
-              <Input placeholder="Your Name *" value={name} onChange={(e) => setName(e.target.value)} />
-              <Input placeholder="Phone *" value={phone} onChange={(e) => setPhone(e.target.value)} />
-              <Input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <p className="text-3xl font-bold text-secondary">৳{pkg.price.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/person</span></p>
+              <ul className="text-sm text-muted-foreground space-y-1">
+                <li>✓ Instant confirmation</li>
+                <li>✓ Up to {pkg.max_guests} guests</li>
+                <li>✓ {pkg.duration}</li>
+              </ul>
+              <Button onClick={() => setOpen(true)} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
+                <CalendarCheck className="h-5 w-5 mr-2" /> Book Now
+              </Button>
+              {!user && (
+                <p className="text-xs text-muted-foreground text-center">
+                  <Link to="/admin/login" className="underline">Sign in</Link> to autofill your details.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Book {pkg.name}</DialogTitle>
+            <DialogDescription>
+              ৳{pkg.price.toLocaleString()} per person — fill in your details to confirm.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Full Name *</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
+            </div>
+            <div>
+              <Label>Phone *</Label>
+              <Input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} />
+            </div>
+            <div>
+              <Label>Email</Label>
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} />
+            </div>
+            <div>
+              <Label>Check-in Date *</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className={cn("w-full justify-start", !date && "text-muted-foreground")}>
                     <CalendarIcon className="mr-2 h-4 w-4" />{date ? format(date, "PPP") : "Select Date"}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d < new Date()} className="p-3 pointer-events-auto" /></PopoverContent>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d < new Date()} className="p-3 pointer-events-auto" />
+                </PopoverContent>
               </Popover>
-              <div>
-                <label className="text-sm font-medium">Number of Guests</label>
-                <Input type="number" min={1} max={pkg.max_guests} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
-              </div>
-              <div className="bg-muted p-3 rounded-md text-sm">
-                <div className="flex justify-between"><span>{guests} guest(s) × ৳{pkg.price.toLocaleString()}</span></div>
-                <div className="flex justify-between font-bold mt-1 border-t pt-1"><span>Total</span><span className="text-secondary">৳{total.toLocaleString()}</span></div>
-              </div>
-              <Button onClick={handleBook} disabled={submitting} className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
-                {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Booking...</> : "Confirm Booking"}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+            </div>
+            <div>
+              <Label>Number of Guests</Label>
+              <Input type="number" min={1} max={pkg.max_guests} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
+            </div>
+            <div className="bg-muted p-3 rounded-md text-sm">
+              <div className="flex justify-between"><span>{guests} guest(s) × ৳{pkg.price.toLocaleString()}</span></div>
+              <div className="flex justify-between font-bold mt-1 border-t pt-1"><span>Total</span><span className="text-secondary">৳{total.toLocaleString()}</span></div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={handleBook} disabled={submitting} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+              {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Booking...</> : "Confirm Booking"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
