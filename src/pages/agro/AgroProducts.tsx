@@ -37,6 +37,11 @@ const AgroProducts = () => {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", address: "", confirmCode: "" });
 
+  const openBooking = (p: DbAgroProduct) => {
+    setForm({ name: "", phone: "", address: "", confirmCode: p.unique_code || "" });
+    setBookingProduct(p);
+  };
+
   const handleAddToCart = (p: DbAgroProduct) => {
     addToCart({
       id: p.id,
