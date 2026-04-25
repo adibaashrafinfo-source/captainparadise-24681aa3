@@ -66,9 +66,16 @@ const AgroProducts = () => {
 
   const submitBooking = async () => {
     if (!bookingProduct) return;
-    if (!form.name || !form.phone) { toast.error("Please enter name and phone"); return; }
-    if (bookingProduct.unique_code && form.confirmCode.trim().toUpperCase() !== bookingProduct.unique_code.toUpperCase()) {
-      toast.error(`Please confirm the unique code: ${bookingProduct.unique_code}`);
+    const name = form.name.trim();
+    const phone = form.phone.trim();
+    if (!name || !phone) { toast.error("Please enter name and phone"); return; }
+    if (name.length > 100) { toast.error("Name is too long"); return; }
+    if (!/^[0-9+\-\s()]{6,20}$/.test(phone)) { toast.error("Please enter a valid phone number"); return; }
+    if (form.address.length > 500) { toast.error("Address/notes too long"); return; }
+    const expectedCode = (bookingProduct.unique_code || "").trim().toUpperCase();
+    const enteredCode = form.confirmCode.trim().toUpperCase();
+    if (expectedCode && enteredCode !== expectedCode) {
+      toast.error(`Unique code mismatch. Expected ${bookingProduct.unique_code}`);
       return;
     }
     setSubmitting(true);
