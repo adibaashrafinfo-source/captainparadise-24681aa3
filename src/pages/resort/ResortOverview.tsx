@@ -23,7 +23,7 @@ const resortFeatures = [
   { icon: "🏊", title: "Infinity Pool", desc: "Temperature-controlled Olympic-size pool with dedicated kids' area and poolside loungers" },
   { icon: "🏡", title: "Luxury Cottages", desc: "Air-conditioned cottages with private balcony, garden view, and premium bedding" },
   { icon: "🍖", title: "BBQ & Dining", desc: "Open-air BBQ stations, multi-cuisine restaurant, and private dining options" },
-  { icon: "🔥", title: "Bonfire Nights", desc: "Lakeside bonfire with live music, snacks, and stargazing under open sky" },
+  { icon: "🔥", title: "Camfire Nights", desc: "Lakeside bonfire with live music, snacks, and stargazing under open sky" },
   { icon: "🌿", title: "Nature Trails", desc: "Guided walking trails through lush forests, bird watching, and meditation spots" },
   { icon: "🎣", title: "Fishing & Boating", desc: "Fully equipped fishing ponds and pedal boat rides in serene lake" },
   { icon: "🎉", title: "Events & Weddings", desc: "Premium event venue for up to 500 guests — weddings, anniversaries, parties" },
