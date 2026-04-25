@@ -132,7 +132,7 @@ const AgroProducts = () => {
             </div>
             <Button
               className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90"
-              onClick={() => setBookingProduct(p)}
+              onClick={() => openBooking(p)}
               disabled={isReserved}
             >
               <CalendarCheck className="h-4 w-4 mr-2" /> {isReserved ? "Unavailable" : `Book ${p.unique_code || "Now"}`}
