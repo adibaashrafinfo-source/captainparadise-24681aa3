@@ -8,15 +8,15 @@ import { ChevronLeft, ChevronRight, Phone, CheckCircle, MapPin, Users, Calendar,
 import { useResortPackages } from "@/hooks/usePublicData";
 
 const resortGallery = [
-  "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800",
-  "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800",
-  "https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800",
-  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800",
-  "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=800",
-  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800",
-  "https://images.unsplash.com/photo-1596178065887-1198b6148b2b?w=800",
-  "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800",
-  "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=800",
+  "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800", // luxury cottage
+  "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800", // infinity pool
+  "https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800", // pool resort
+  "https://images.unsplash.com/photo-1455587734955-081b22074882?w=800", // bonfire night
+  "https://images.unsplash.com/photo-1551918120-9739cb430c6d?w=800", // forest trail
+  "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=800", // bbq dining
+  "https://images.unsplash.com/photo-1596178065887-1198b6148b2b?w=800", // resort cottage
+  "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=800", // spa wellness
+  "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800", // garden cottage
 ];
 
 const resortFeatures = [
