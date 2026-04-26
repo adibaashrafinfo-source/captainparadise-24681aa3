@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { useKingdomAttractions, type DbKingdomAttraction } from "@/hooks/usePublicData";
 import { supabase } from "@/integrations/supabase/client";
 import { projectInfo } from "@/data/mockData";
+import InvestmentSection from "@/components/kingdom/InvestmentSection";
 import ticketsImg from "@/assets/kingdom-tickets.jpg";
 import ridesImg from "@/assets/kingdom-rides.jpg";
 import attractionsImg from "@/assets/kingdom-attractions.jpg";
@@ -179,6 +180,9 @@ const Kingdom = () => {
           )}
         </div>
       </section>
+
+      {/* Investment Section */}
+      <InvestmentSection />
 
       {/* Contact CTA */}
       <section className="py-12 px-4 bg-primary text-primary-foreground">
