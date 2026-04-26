@@ -232,6 +232,8 @@ const AgroProducts = () => {
         </div>
       </section>
 
+      <QurbaniBookingSection />
+
       <section className="py-12 px-4">
         <div className="container mx-auto max-w-6xl">
           {loading ? (
