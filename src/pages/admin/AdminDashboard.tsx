@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import ImageUpload from "@/components/admin/ImageUpload";
 import DashboardAnalytics from "@/components/admin/DashboardAnalytics";
+import QurbaniBookingsAdmin from "@/components/admin/QurbaniBookingsAdmin";
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
