@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { ShoppingCart, Phone, CheckCircle, Truck, Shield, Heart, Award, Loader2, CalendarCheck, Zap, Lock } from "lucide-react";
 import { useAgroProducts, type DbAgroProduct } from "@/hooks/usePublicData";
 import { supabase } from "@/integrations/supabase/client";
+import QurbaniBookingSection from "@/components/agro/QurbaniBookingSection";
 
 const QURBANI_LABELS: Record<string, string> = {
   cow: "🐄 Cow",
