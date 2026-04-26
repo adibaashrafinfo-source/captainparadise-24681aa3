@@ -528,6 +528,57 @@ export type Database = {
         }
         Relationships: []
       }
+      qurbani_bookings: {
+        Row: {
+          address: string
+          budget: string | null
+          created_at: string
+          id: string
+          mobile: string
+          name: string
+          note: string | null
+          price_per_share: number | null
+          processing_option: string | null
+          share_count: number | null
+          status: string
+          total_price: number | null
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          budget?: string | null
+          created_at?: string
+          id?: string
+          mobile: string
+          name: string
+          note?: string | null
+          price_per_share?: number | null
+          processing_option?: string | null
+          share_count?: number | null
+          status?: string
+          total_price?: number | null
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          budget?: string | null
+          created_at?: string
+          id?: string
+          mobile?: string
+          name?: string
+          note?: string | null
+          price_per_share?: number | null
+          processing_option?: string | null
+          share_count?: number | null
+          status?: string
+          total_price?: number | null
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       resort_packages: {
         Row: {
           created_at: string
