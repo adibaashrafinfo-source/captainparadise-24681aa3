@@ -351,6 +351,9 @@ const AdminDashboard = () => {
           </div>
         );
 
+      case "qurbani-bookings":
+        return <QurbaniBookingsAdmin />;
+
       case "property-inquiries":
         return (
           <div>
