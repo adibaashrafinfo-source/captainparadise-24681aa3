@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import {
   Building2, Trees, ShoppingBag, ClipboardList, Package, LayoutDashboard,
-  ChevronLeft, ChevronRight, Settings, Users, Globe, Briefcase, Mail, LandPlot, Castle
+  ChevronLeft, ChevronRight, Settings, Users, Globe, Briefcase, Mail, LandPlot, Castle, Beef
 } from "lucide-react";
 import captainLogo from "@/assets/captain-logo.png";
 
