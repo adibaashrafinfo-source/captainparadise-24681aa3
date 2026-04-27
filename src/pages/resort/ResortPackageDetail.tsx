@@ -29,6 +29,9 @@ const ResortPackageDetail = () => {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<{ code: string; discount_type: "percent" | "flat"; discount_value: number } | null>(null);
+  const [promoChecking, setPromoChecking] = useState(false);
 
   // Prefill from logged-in user / profile
   useEffect(() => {
