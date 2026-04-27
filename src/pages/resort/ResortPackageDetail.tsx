@@ -50,7 +50,41 @@ const ResortPackageDetail = () => {
   if (loading) return <div className="min-h-screen flex items-center justify-center pt-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!pkg) return <div className="pt-24 text-center">Package not found. <Link to="/resort" className="text-secondary underline">Back</Link></div>;
 
-  const total = pkg.price * guests;
+  const subtotal = pkg.price * guests;
+  const discount = promo
+    ? promo.discount_type === "percent"
+      ? Math.round((subtotal * promo.discount_value) / 100)
+      : Math.min(promo.discount_value, subtotal)
+    : 0;
+  const total = Math.max(0, subtotal - discount);
+
+  const applyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    setPromoChecking(true);
+    try {
+      const { data, error } = await supabase
+        .from("promo_codes")
+        .select("code, discount_type, discount_value, active, expires_at, max_uses, used_count")
+        .eq("code", code)
+        .eq("active", true)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) { toast.error("ভুল প্রমো কোড"); setPromo(null); return; }
+      if (data.expires_at && new Date(data.expires_at) < new Date()) {
+        toast.error("এই কোডের মেয়াদ শেষ"); setPromo(null); return;
+      }
+      if (data.max_uses && data.used_count >= data.max_uses) {
+        toast.error("এই কোডের ব্যবহার সীমা শেষ"); setPromo(null); return;
+      }
+      setPromo({ code: data.code, discount_type: data.discount_type as any, discount_value: Number(data.discount_value) });
+      toast.success(`প্রমো কোড প্রয়োগ হয়েছে: ${data.code}`);
+    } catch (e: any) {
+      toast.error(e.message || "যাচাই ব্যর্থ");
+    } finally {
+      setPromoChecking(false);
+    }
+  };
 
   const handleBook = async () => {
     const trimmedName = name.trim();
