@@ -111,6 +111,7 @@ const ResortPackageDetail = () => {
         total_price: total,
         status: "confirmed",
         user_id: user?.id ?? null,
+        promo_code: promo?.code || null,
       });
       if (error) throw error;
       toast.success("Resort booking confirmed!");
@@ -207,9 +208,31 @@ const ResortPackageDetail = () => {
               <Label>Number of Guests</Label>
               <Input type="number" min={1} max={pkg.max_guests} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
             </div>
-            <div className="bg-muted p-3 rounded-md text-sm">
-              <div className="flex justify-between"><span>{guests} guest(s) × ৳{pkg.price.toLocaleString()}</span></div>
-              <div className="flex justify-between font-bold mt-1 border-t pt-1"><span>Total</span><span className="text-secondary">৳{total.toLocaleString()}</span></div>
+            <div>
+              <Label>Promo Code</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="Enter code"
+                  maxLength={50}
+                />
+                <Button type="button" variant="outline" onClick={applyPromo} disabled={promoChecking || !promoInput.trim()}>
+                  {promoChecking ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
+                </Button>
+              </div>
+              {promo && (
+                <p className="text-xs text-secondary mt-1">
+                  ✓ {promo.code} প্রয়োগ হয়েছে — {promo.discount_type === "percent" ? `${promo.discount_value}% off` : `৳${promo.discount_value} off`}
+                </p>
+              )}
+            </div>
+            <div className="bg-muted p-3 rounded-md text-sm space-y-1">
+              <div className="flex justify-between"><span>{guests} guest(s) × ৳{pkg.price.toLocaleString()}</span><span>৳{subtotal.toLocaleString()}</span></div>
+              {discount > 0 && (
+                <div className="flex justify-between text-secondary"><span>Discount ({promo?.code})</span><span>− ৳{discount.toLocaleString()}</span></div>
+              )}
+              <div className="flex justify-between font-bold border-t pt-1"><span>Total</span><span className="text-secondary">৳{total.toLocaleString()}</span></div>
             </div>
           </div>
           <DialogFooter>
