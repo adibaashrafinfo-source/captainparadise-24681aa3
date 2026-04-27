@@ -31,6 +31,9 @@ import OrderConfirmation from "./pages/agro/OrderConfirmation";
 import TrackOrder from "./pages/agro/TrackOrder";
 import CaptainValley from "./pages/valley/CaptainValley";
 import PlotDetail from "./pages/valley/PlotDetail";
+import QurbaniBookingPage from "./pages/agro/QurbaniBookingPage";
+import QurbaniThankYou from "./pages/agro/QurbaniThankYou";
+import WhatsAppFloat from "./components/WhatsAppFloat";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminLogin from "./pages/admin/AdminLogin";
 import NotFound from "./pages/NotFound";
@@ -68,6 +71,8 @@ const App = () => (
                 <Route path="/agro/checkout" element={<Checkout />} />
                 <Route path="/agro/order-confirmation/:orderId" element={<OrderConfirmation />} />
                 <Route path="/agro/track" element={<TrackOrder />} />
+                <Route path="/agro/qurbani/thank-you" element={<QurbaniThankYou />} />
+                <Route path="/agro/qurbani/:type" element={<QurbaniBookingPage />} />
                 <Route path="/agro/:id" element={<AgroProductDetail />} />
                 <Route path="/captain-valley" element={<CaptainValley />} />
                 <Route path="/captain-valley/:id" element={<PlotDetail />} />
@@ -76,6 +81,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <Footer />
+              <WhatsAppFloat />
             </BrowserRouter>
           </BookingProvider>
         </CartProvider>
