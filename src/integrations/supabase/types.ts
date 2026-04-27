@@ -122,6 +122,7 @@ export type Database = {
           item_id: string | null
           item_name: string
           phone: string
+          promo_code: string | null
           status: string
           total_price: number
           type: string
@@ -140,6 +141,7 @@ export type Database = {
           item_id?: string | null
           item_name: string
           phone: string
+          promo_code?: string | null
           status?: string
           total_price?: number
           type: string
@@ -158,6 +160,7 @@ export type Database = {
           item_id?: string | null
           item_name?: string
           phone?: string
+          promo_code?: string | null
           status?: string
           total_price?: number
           type?: string
@@ -194,6 +197,48 @@ export type Database = {
           name?: string
           phone?: string | null
           subject?: string | null
+        }
+        Relationships: []
+      }
+      investment_bookings: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          note: string | null
+          phone: string
+          promo_code: string | null
+          share_count: number
+          status: string
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          note?: string | null
+          phone: string
+          promo_code?: string | null
+          share_count?: number
+          status?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          note?: string | null
+          phone?: string
+          promo_code?: string | null
+          share_count?: number
+          status?: string
+          total_amount?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -468,6 +513,48 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      promo_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          description: string | null
+          discount_type: string
+          discount_value: number
+          expires_at: string | null
+          id: string
+          max_uses: number | null
+          updated_at: string
+          used_count: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          description?: string | null
+          discount_type?: string
+          discount_value?: number
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          updated_at?: string
+          used_count?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          description?: string | null
+          discount_type?: string
+          discount_value?: number
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          updated_at?: string
+          used_count?: number
         }
         Relationships: []
       }
