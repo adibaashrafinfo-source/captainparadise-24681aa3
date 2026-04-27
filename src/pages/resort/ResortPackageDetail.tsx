@@ -29,6 +29,9 @@ const ResortPackageDetail = () => {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<{ code: string; discount_type: "percent" | "flat"; discount_value: number } | null>(null);
+  const [promoChecking, setPromoChecking] = useState(false);
 
   // Prefill from logged-in user / profile
   useEffect(() => {
@@ -47,7 +50,41 @@ const ResortPackageDetail = () => {
   if (loading) return <div className="min-h-screen flex items-center justify-center pt-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!pkg) return <div className="pt-24 text-center">Package not found. <Link to="/resort" className="text-secondary underline">Back</Link></div>;
 
-  const total = pkg.price * guests;
+  const subtotal = pkg.price * guests;
+  const discount = promo
+    ? promo.discount_type === "percent"
+      ? Math.round((subtotal * promo.discount_value) / 100)
+      : Math.min(promo.discount_value, subtotal)
+    : 0;
+  const total = Math.max(0, subtotal - discount);
+
+  const applyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    setPromoChecking(true);
+    try {
+      const { data, error } = await supabase
+        .from("promo_codes")
+        .select("code, discount_type, discount_value, active, expires_at, max_uses, used_count")
+        .eq("code", code)
+        .eq("active", true)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) { toast.error("ভুল প্রমো কোড"); setPromo(null); return; }
+      if (data.expires_at && new Date(data.expires_at) < new Date()) {
+        toast.error("এই কোডের মেয়াদ শেষ"); setPromo(null); return;
+      }
+      if (data.max_uses && data.used_count >= data.max_uses) {
+        toast.error("এই কোডের ব্যবহার সীমা শেষ"); setPromo(null); return;
+      }
+      setPromo({ code: data.code, discount_type: data.discount_type as any, discount_value: Number(data.discount_value) });
+      toast.success(`প্রমো কোড প্রয়োগ হয়েছে: ${data.code}`);
+    } catch (e: any) {
+      toast.error(e.message || "যাচাই ব্যর্থ");
+    } finally {
+      setPromoChecking(false);
+    }
+  };
 
   const handleBook = async () => {
     const trimmedName = name.trim();
@@ -74,6 +111,7 @@ const ResortPackageDetail = () => {
         total_price: total,
         status: "confirmed",
         user_id: user?.id ?? null,
+        promo_code: promo?.code || null,
       });
       if (error) throw error;
       toast.success("Resort booking confirmed!");
@@ -170,9 +208,31 @@ const ResortPackageDetail = () => {
               <Label>Number of Guests</Label>
               <Input type="number" min={1} max={pkg.max_guests} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
             </div>
-            <div className="bg-muted p-3 rounded-md text-sm">
-              <div className="flex justify-between"><span>{guests} guest(s) × ৳{pkg.price.toLocaleString()}</span></div>
-              <div className="flex justify-between font-bold mt-1 border-t pt-1"><span>Total</span><span className="text-secondary">৳{total.toLocaleString()}</span></div>
+            <div>
+              <Label>Promo Code</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="Enter code"
+                  maxLength={50}
+                />
+                <Button type="button" variant="outline" onClick={applyPromo} disabled={promoChecking || !promoInput.trim()}>
+                  {promoChecking ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
+                </Button>
+              </div>
+              {promo && (
+                <p className="text-xs text-secondary mt-1">
+                  ✓ {promo.code} প্রয়োগ হয়েছে — {promo.discount_type === "percent" ? `${promo.discount_value}% off` : `৳${promo.discount_value} off`}
+                </p>
+              )}
+            </div>
+            <div className="bg-muted p-3 rounded-md text-sm space-y-1">
+              <div className="flex justify-between"><span>{guests} guest(s) × ৳{pkg.price.toLocaleString()}</span><span>৳{subtotal.toLocaleString()}</span></div>
+              {discount > 0 && (
+                <div className="flex justify-between text-secondary"><span>Discount ({promo?.code})</span><span>− ৳{discount.toLocaleString()}</span></div>
+              )}
+              <div className="flex justify-between font-bold border-t pt-1"><span>Total</span><span className="text-secondary">৳{total.toLocaleString()}</span></div>
             </div>
           </div>
           <DialogFooter>

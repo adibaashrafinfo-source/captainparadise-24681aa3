@@ -5,6 +5,7 @@ import {
   Tag, Coins, TrendingUp, CalendarDays, Home, ShieldCheck, ArrowRight, Sparkles, CheckCircle2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import InvestmentBookingDialog from "./InvestmentBookingDialog";
 
 const formatBn = (n: number) => n.toLocaleString("bn-BD");
 
@@ -82,6 +83,7 @@ const trustPoints = [
 const InvestmentSection = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const inView = useInView(sectionRef, { once: true, margin: "-100px" });
+  const [bookingOpen, setBookingOpen] = useState(false);
 
   const scrollToDetails = () => {
     document.getElementById("investment-summary")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -211,10 +213,11 @@ const InvestmentSection = () => {
           className="flex flex-col sm:flex-row gap-4 justify-center items-center"
         >
           <Button
-            asChild size="lg"
+            onClick={() => setBookingOpen(true)}
+            size="lg"
             className="h-13 py-6 px-8 text-base font-semibold bg-gradient-to-r from-secondary to-secondary/85 text-secondary-foreground hover:from-secondary/90 hover:to-secondary shadow-xl shadow-secondary/25"
           >
-            <a href="/contact">এখনই বিনিয়োগ করুন <ArrowRight className="h-4 w-4" /></a>
+            এখনই বিনিয়োগ করুন <ArrowRight className="h-4 w-4" />
           </Button>
           <Button
             onClick={scrollToDetails} variant="outline" size="lg"
@@ -224,6 +227,7 @@ const InvestmentSection = () => {
           </Button>
         </motion.div>
       </div>
+      <InvestmentBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} />
     </section>
   );
 };

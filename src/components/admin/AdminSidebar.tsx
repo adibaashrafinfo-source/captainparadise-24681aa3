@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import {
   Building2, Trees, ShoppingBag, ClipboardList, Package, LayoutDashboard,
-  ChevronLeft, ChevronRight, Settings, Users, Globe, Briefcase, Mail, LandPlot, Castle, Beef
+  ChevronLeft, ChevronRight, Settings, Users, Globe, Briefcase, Mail, LandPlot, Castle, Beef, Coins, Tag
 } from "lucide-react";
 import captainLogo from "@/assets/captain-logo.png";
 
@@ -19,6 +19,8 @@ const menuItems = [
   { id: "resort-bookings", label: "Resort Bookings", icon: Users },
   { id: "agro-orders", label: "Agro Orders", icon: Package },
   { id: "qurbani-bookings", label: "কোরবানী বুকিং", icon: Beef },
+  { id: "investment-bookings", label: "Investment Bookings", icon: Coins },
+  { id: "promo-codes", label: "Promo Codes", icon: Tag },
   { id: "kingdom", label: "Manage Kingdom", icon: Castle },
   { id: "units", label: "Manage Property", icon: Building2 },
   { id: "plots", label: "Manage Plots", icon: LandPlot },
