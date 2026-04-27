@@ -19,6 +19,8 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import ImageUpload from "@/components/admin/ImageUpload";
 import DashboardAnalytics from "@/components/admin/DashboardAnalytics";
 import QurbaniBookingsAdmin from "@/components/admin/QurbaniBookingsAdmin";
+import InvestmentBookingsAdmin from "@/components/admin/InvestmentBookingsAdmin";
+import PromoCodesAdmin from "@/components/admin/PromoCodesAdmin";
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
@@ -353,6 +355,12 @@ const AdminDashboard = () => {
 
       case "qurbani-bookings":
         return <QurbaniBookingsAdmin />;
+
+      case "investment-bookings":
+        return <InvestmentBookingsAdmin />;
+
+      case "promo-codes":
+        return <PromoCodesAdmin />;
 
       case "property-inquiries":
         return (
