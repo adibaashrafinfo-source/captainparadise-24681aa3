@@ -36,6 +36,7 @@ import QurbaniThankYou from "./pages/agro/QurbaniThankYou";
 import WhatsAppFloat from "./components/WhatsAppFloat";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminLogin from "./pages/admin/AdminLogin";
+import ResetPassword from "./pages/admin/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -77,6 +78,7 @@ const App = () => (
                 <Route path="/captain-valley" element={<CaptainValley />} />
                 <Route path="/captain-valley/:id" element={<PlotDetail />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
