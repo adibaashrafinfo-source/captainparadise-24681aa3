@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import {
   Building2, Trees, ShoppingBag, ClipboardList, Package, LayoutDashboard,
-  ChevronLeft, ChevronRight, Settings, Users, Globe, Briefcase, Mail, LandPlot, Castle, Beef, Coins, Tag
+  ChevronLeft, ChevronRight, Settings, Users, Globe, Briefcase, Mail, LandPlot, Castle, Beef, Coins, Tag, FileText
 } from "lucide-react";
 import captainLogo from "@/assets/captain-logo.png";
 
@@ -14,6 +14,7 @@ interface AdminSidebarProps {
 
 const menuItems = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "site-content", label: "Site Content (CMS)", icon: FileText },
   { id: "kingdom-bookings", label: "Kingdom Bookings", icon: Castle },
   { id: "property-inquiries", label: "Property Inquiries", icon: ClipboardList },
   { id: "resort-bookings", label: "Resort Bookings", icon: Users },

@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# MySQL backend
+api/config.php
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+.env

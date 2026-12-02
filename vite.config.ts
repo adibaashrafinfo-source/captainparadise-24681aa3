@@ -11,6 +11,11 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
+    // Dev: forward API + uploads to a local PHP server (php -S 127.0.0.1:8081 -t .)
+    proxy: {
+      "/api": process.env.API_PROXY || "http://127.0.0.1:8081",
+      "/uploads": process.env.API_PROXY || "http://127.0.0.1:8081",
+    },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {

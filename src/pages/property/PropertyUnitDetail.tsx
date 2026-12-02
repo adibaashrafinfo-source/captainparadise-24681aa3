@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Phone, CheckCircle, BedDouble, Bath, Home, ParkingSquare, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/api/client";
 import { usePropertyUnits } from "@/hooks/usePublicData";
 
 const PropertyUnitDetail = () => {

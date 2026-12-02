@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Loader2, Ticket, Home, BedDouble, Waves, Utensils, Trees, Baby } from "lucide-react";
 import { toast } from "sonner";
 import { useResortPackages, useKingdomAttractions } from "@/hooks/usePublicData";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/api/client";
 
 type BookingTarget = { type: string; id: string; name: string; price: number };
 

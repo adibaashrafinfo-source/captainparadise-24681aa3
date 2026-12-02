@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { Loader2, ArrowLeft, ShieldCheck, Award, Truck, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/api/client";
 
 const SHARE_PRICES = [15000, 20000, 25000];
 const SHARE_COUNTS = [1, 2, 3, 4, 5, 6, 7];

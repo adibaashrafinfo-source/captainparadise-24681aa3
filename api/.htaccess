@@ -1,0 +1,4 @@
+# Keep server-only files out of reach
+<FilesMatch "^config\.php$">
+  Require all denied
+</FilesMatch>
