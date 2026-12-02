@@ -5,8 +5,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/api/client";
 import { toast } from "sonner";
+import { useSiteContent } from "@/hooks/useSiteContent";
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
@@ -35,19 +36,20 @@ const Contact = () => {
     }
   };
 
+  const { contact: c } = useSiteContent();
   const contactInfo = [
-    { icon: MapPin, label: "Address", value: "South Khulshi, Chattogram, Bangladesh" },
-    { icon: Phone, label: "Phone", value: "+880 1XXX-XXXXXX" },
-    { icon: Mail, label: "Email", value: "info@captaingroup.com" },
-    { icon: Clock, label: "Office Hours", value: "9:00 AM - 6:00 PM (Sat-Thu)" },
+    { icon: MapPin, label: "Address", value: c.address },
+    { icon: Phone, label: "Phone", value: c.phone },
+    { icon: Mail, label: "Email", value: c.email },
+    { icon: Clock, label: "Office Hours", value: c.hours },
   ];
 
   return (
     <div className="min-h-screen pt-16">
       <section className="bg-primary text-primary-foreground py-20 px-4">
         <div className="container mx-auto text-center max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">Contact Us</h1>
-          <p className="text-lg text-primary-foreground/80">Get in touch — we're here to help you with anything you need.</p>
+          <h1 className="text-4xl md:text-5xl font-bold font-serif mb-4">{c.title}</h1>
+          <p className="text-lg text-primary-foreground/80">{c.subtitle}</p>
         </div>
       </section>
 

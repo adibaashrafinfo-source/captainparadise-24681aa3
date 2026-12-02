@@ -1,0 +1,7 @@
+# Copied to the web root (public_html) on deploy. SPA fallback for React routes.
+RewriteEngine On
+RewriteRule ^api/ - [L]
+RewriteRule ^uploads/ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]

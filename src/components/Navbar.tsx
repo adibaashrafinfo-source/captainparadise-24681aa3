@@ -5,33 +5,24 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { cn } from "@/lib/utils";
 import captainLogo from "@/assets/captain-logo.png";
-
-const navLinks = [
-  { label: "Home", path: "/" },
-  { label: "Kingdom", path: "/kingdom" },
-  { label: "Resort", path: "/resort" },
-  { label: "Agro", path: "/agro" },
-  { label: "Valley", path: "/captain-valley" },
-  { label: "Property", path: "/property" },
-  { label: "About", path: "/about" },
-  { label: "Career", path: "/career" },
-  { label: "Blog", path: "/blog" },
-  { label: "Contact", path: "/contact" },
-];
+import { useSiteContent } from "@/hooks/useSiteContent";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const { itemCount } = useCart();
+  const { brand, header } = useSiteContent();
+  const navLinks = header.links.filter((l) => l.visible);
+  const logoSrc = brand.logoUrl || captainLogo;
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-primary/95 backdrop-blur-md border-b border-primary/20">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
-          <img src={captainLogo} alt="Captain Group" className="h-10 w-10 rounded-full object-cover border border-secondary/30" />
+          <img src={logoSrc} alt={brand.name} className="h-10 w-10 rounded-full object-cover border border-secondary/30" />
           <div className="flex flex-col">
-            <span className="text-lg font-bold text-secondary font-serif leading-tight">Captain Group</span>
-            <span className="text-[10px] text-primary-foreground/50 leading-tight">Multi-Business Ecosystem</span>
+            <span className="text-lg font-bold text-secondary font-serif leading-tight">{brand.name}</span>
+            <span className="text-[10px] text-primary-foreground/50 leading-tight">{brand.tagline}</span>
           </div>
         </Link>
 

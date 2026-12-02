@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/api/client";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import DashboardAnalytics from "@/components/admin/DashboardAnalytics";
 import QurbaniBookingsAdmin from "@/components/admin/QurbaniBookingsAdmin";
 import InvestmentBookingsAdmin from "@/components/admin/InvestmentBookingsAdmin";
 import PromoCodesAdmin from "@/components/admin/PromoCodesAdmin";
+import SiteContentAdmin from "@/components/admin/SiteContentAdmin";
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
@@ -991,6 +992,9 @@ const AdminDashboard = () => {
             )}
           </div>
         );
+
+      case "site-content":
+        return <SiteContentAdmin />;
 
       case "settings":
         return (

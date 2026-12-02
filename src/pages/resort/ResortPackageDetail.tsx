@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/api/client";
 import { useResortPackages } from "@/hooks/usePublicData";
 import { useAuth } from "@/hooks/useAuth";
 

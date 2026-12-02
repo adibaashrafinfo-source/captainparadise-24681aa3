@@ -10,7 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Loader2, Ticket, Sparkles, Clock, MapPin, Phone, CalendarCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useKingdomAttractions, type DbKingdomAttraction } from "@/hooks/usePublicData";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/api/client";
 import { projectInfo } from "@/data/mockData";
 import InvestmentSection from "@/components/kingdom/InvestmentSection";
 import ticketsImg from "@/assets/kingdom-tickets.jpg";
