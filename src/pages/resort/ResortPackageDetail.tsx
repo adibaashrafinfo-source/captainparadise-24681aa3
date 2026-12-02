@@ -109,7 +109,7 @@ const ResortPackageDetail = () => {
         check_out: format(date, "yyyy-MM-dd"),
         guests,
         total_price: total,
-        status: "confirmed",
+        status: "pending",
         user_id: user?.id ?? null,
         promo_code: promo?.code || null,
       });
