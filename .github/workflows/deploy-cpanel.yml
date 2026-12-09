@@ -13,6 +13,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run build:cpanel
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
       - name: Upload over FTP
         run: |
           lftp -c "
