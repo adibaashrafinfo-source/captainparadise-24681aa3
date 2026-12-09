@@ -14,13 +14,13 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build:cpanel
       - name: Upload over FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: dist/cpanel/
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
-          exclude: |
-            **/config.php
-            **/uploads/**
+        run: |
+          lftp -c "
+          set ftp:ssl-allow yes;
+          set ssl:verify-certificate no;
+          set ftp:passive-mode yes;
+          open ftp://${{ secrets.FTP_SERVER }};
+          user ${{ secrets.FTP_USERNAME }} ${{ secrets.FTP_PASSWORD }};
+          mirror --reverse --verbose --exclude config.php --exclude uploads/ dist/cpanel/ ${{ secrets.FTP_SERVER_DIR }};
+          bye
+          "
