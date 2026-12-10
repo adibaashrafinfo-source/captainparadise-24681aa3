@@ -13,25 +13,18 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run build:cpanel
-      - name: Upload over FTP
+      - name: Setup SSH key
         run: |
-          cd dist/cpanel
-          find . -type f \
-            ! -path './config.php' \
-            ! -path './uploads/*' \
-            | while IFS= read -r file; do
-              dir=$(dirname "$file")
-              echo "Uploading: $file"
-              curl --ftp-create-dirs \
-                   --ftp-pasv \
-                   --ssl \
-                   --insecure \
-                   -T "$file" \
-                   "ftp://${{ secrets.FTP_SERVER }}/${{ secrets.FTP_SERVER_DIR }}${dir#.}/" \
-                   -u "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" \
-                   --retry 3 \
-                   --retry-delay 2 \
-                   -v \
-                   || { echo "FAILED: $file"; exit 1; }
-            done
-          echo "All files uploaded successfully"
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p 22 -H ${{ secrets.FTP_SERVER }} >> ~/.ssh/known_hosts 2>/dev/null || true
+      - name: Deploy via rsync over SSH
+        run: |
+          rsync -avz --delete \
+            --exclude='config.php' \
+            --exclude='uploads/' \
+            -e "ssh -i ~/.ssh/deploy_key -p 22 -o StrictHostKeyChecking=no" \
+            dist/cpanel/ \
+            ${{ secrets.FTP_USERNAME }}@${{ secrets.FTP_SERVER }}:~/public_html/
+          echo "Deployment complete!"
