@@ -18,11 +18,13 @@ jobs:
       - name: Upload over FTP
         run: |
           lftp -c "
-          set ftp:ssl-allow yes;
+          set ftp:ssl-force yes;
           set ssl:verify-certificate no;
+          set ftp:ssl-protect-data yes;
           set ftp:passive-mode yes;
+          set net:max-retries 3;
           open ftp://${{ secrets.FTP_SERVER }};
           user ${{ secrets.FTP_USERNAME }} ${{ secrets.FTP_PASSWORD }};
-          mirror --reverse --verbose --exclude config.php --exclude uploads/ dist/cpanel/ ${{ secrets.FTP_SERVER_DIR }};
+          mirror --reverse --verbose --no-perms --exclude config.php --exclude uploads/ dist/cpanel/ ${{ secrets.FTP_SERVER_DIR }};
           bye
           "
