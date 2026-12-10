@@ -24,12 +24,14 @@ jobs:
               echo "Uploading: $file"
               curl --ftp-create-dirs \
                    --ftp-pasv \
+                   --ssl \
+                   --insecure \
                    -T "$file" \
                    "ftp://${{ secrets.FTP_SERVER }}/${{ secrets.FTP_SERVER_DIR }}${dir#.}/" \
                    -u "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" \
                    --retry 3 \
                    --retry-delay 2 \
-                   -s -S \
+                   -v \
                    || { echo "FAILED: $file"; exit 1; }
             done
           echo "All files uploaded successfully"
