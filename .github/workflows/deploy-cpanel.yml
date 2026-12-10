@@ -20,20 +20,24 @@ jobs:
           zip -qr /tmp/_deploy.zip .
           echo "Archive size: $(du -h /tmp/_deploy.zip | cut -f1)"
 
-      - name: Create extraction helper
+      - name: Create one-time extraction helper
         run: |
           DEPLOY_KEY=$(openssl rand -hex 32)
+          # Mask the key so it never appears in the Actions log
+          echo "::add-mask::${DEPLOY_KEY}"
           echo "DEPLOY_KEY=${DEPLOY_KEY}" >> "$GITHUB_ENV"
+          # Key is checked via a request header, not the URL, so it stays out of logs and access logs
           cat > /tmp/_deploy.php << 'EOFPHP'
           <?php
-          if (($_GET['key'] ?? '') !== '__DEPLOY_KEY__') {
+          $expected = '__DEPLOY_KEY__';
+          $given = $_SERVER['HTTP_X_DEPLOY_KEY'] ?? '';
+          if ($expected === '' || !hash_equals($expected, $given)) {
               http_response_code(403);
               die('Forbidden');
           }
           $dir = __DIR__;
           $zip = new ZipArchive;
-          $r = $zip->open($dir . '/_deploy.zip');
-          if ($r === TRUE) {
+          if ($zip->open($dir . '/_deploy.zip') === TRUE) {
               $zip->extractTo($dir);
               $zip->close();
               @unlink($dir . '/_deploy.zip');
@@ -45,39 +49,33 @@ jobs:
           }
           EOFPHP
           sed -i "s/__DEPLOY_KEY__/${DEPLOY_KEY}/" /tmp/_deploy.php
-          echo "Extraction script ready"
 
-      - name: Upload to cPanel via API
+      - name: Upload archive and helper via cPanel API
+        env:
+          CPANEL_USER: ${{ secrets.FTP_USERNAME }}
+          CPANEL_HOST: ${{ secrets.FTP_SERVER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
         run: |
-          echo "==> Uploading archive..."
-          UPLOAD1=$(curl -sS \
-            -H "Authorization: cpanel ${{ secrets.FTP_USERNAME }}:${{ secrets.CPANEL_API_TOKEN }}" \
-            "https://${{ secrets.FTP_SERVER }}:2083/execute/Fileman/upload_files?dir=%2Fpublic_html&overwrite=1" \
-            --form "file-1=@/tmp/_deploy.zip;filename=_deploy.zip")
-          echo "$UPLOAD1"
+          set -e
+          for f in _deploy.zip _deploy.php; do
+            src="/tmp/$f"
+            echo "==> Uploading $f"
+            curl -sS --fail \
+              -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_TOKEN}" \
+              "https://${CPANEL_HOST}:2083/execute/Fileman/upload_files?dir=%2Fpublic_html&overwrite=1" \
+              --form "file-1=@${src};filename=${f}" > /dev/null
+          done
 
-          echo "==> Uploading extraction script..."
-          UPLOAD2=$(curl -sS \
-            -H "Authorization: cpanel ${{ secrets.FTP_USERNAME }}:${{ secrets.CPANEL_API_TOKEN }}" \
-            "https://${{ secrets.FTP_SERVER }}:2083/execute/Fileman/upload_files?dir=%2Fpublic_html&overwrite=1" \
-            --form "file-1=@/tmp/_deploy.php;filename=_deploy.php")
-          echo "$UPLOAD2"
-
-      - name: Extract files on server
+      - name: Extract on server
+        env:
+          SITE_URL: https://captaingroup.com.bd
         run: |
-          echo "==> Running extraction..."
-          # Try HTTPS first, then HTTP
           RESULT=$(curl -sS --max-time 120 \
-            "https://captaingroup.com.bd/_deploy.php?key=${DEPLOY_KEY}" 2>/dev/null) \
-            || RESULT=$(curl -sS --max-time 120 \
-            "http://captaingroup.com.bd/_deploy.php?key=${DEPLOY_KEY}" 2>/dev/null) \
-            || RESULT="CURL_FAILED"
-
+            -H "X-Deploy-Key: ${DEPLOY_KEY}" \
+            "${SITE_URL}/_deploy.php" || echo "CURL_FAILED")
           echo "Result: $RESULT"
-          if [ "$RESULT" = "OK" ]; then
-            echo "Deployment successful!"
-          else
-            echo "Extraction failed: $RESULT"
-            echo "Note: _deploy.zip and _deploy.php may remain on server - clean up via cPanel File Manager"
+          if [ "$RESULT" != "OK" ]; then
+            echo "::error::Extraction failed. _deploy.zip and _deploy.php may remain in public_html; remove them manually in cPanel File Manager."
             exit 1
           fi
+          echo "Deployment successful"
