@@ -13,18 +13,23 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run build:cpanel
-      - name: Install lftp
-        run: sudo apt-get update && sudo apt-get install -y lftp
       - name: Upload over FTP
         run: |
-          lftp -c "
-          set ftp:ssl-force yes;
-          set ssl:verify-certificate no;
-          set ftp:ssl-protect-data yes;
-          set ftp:passive-mode yes;
-          set net:max-retries 3;
-          open ftp://${{ secrets.FTP_SERVER }};
-          user ${{ secrets.FTP_USERNAME }} ${{ secrets.FTP_PASSWORD }};
-          mirror --reverse --verbose --no-perms --exclude config.php --exclude uploads/ dist/cpanel/ ${{ secrets.FTP_SERVER_DIR }};
-          bye
-          "
+          cd dist/cpanel
+          find . -type f \
+            ! -path './config.php' \
+            ! -path './uploads/*' \
+            | while IFS= read -r file; do
+              dir=$(dirname "$file")
+              echo "Uploading: $file"
+              curl --ftp-create-dirs \
+                   --ftp-pasv \
+                   -T "$file" \
+                   "ftp://${{ secrets.FTP_SERVER }}/${{ secrets.FTP_SERVER_DIR }}${dir#.}/" \
+                   -u "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" \
+                   --retry 3 \
+                   --retry-delay 2 \
+                   -s -S \
+                   || { echo "FAILED: $file"; exit 1; }
+            done
+          echo "All files uploaded successfully"
